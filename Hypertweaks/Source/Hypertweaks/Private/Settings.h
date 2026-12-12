@@ -12,10 +12,16 @@ enum ESetting : int32
     RegenSlowdown,   // % of how much the game's healing slows as health fills up
     RegenWait,       // % of the game's wait after taking damage
     HubTime,         // % of the game's hub pod return time
+    ResearchTime,    // % of the game's MAM research times
+    CraftSpeed,      // % of the game's craft bench and equipment workshop speed
     LiftHeight,      // highest conveyor lift in metres, if above the game's own cap
     NodePurity,      // 0: the map's, 1: impure, 2: normal, 3: pure
+    DayLength,       // % of the game's
+    NightLength,     // % of the game's
     SplineLength,    // longest belt, pipe and rail in metres, if above the game's own cap
+    NoPoles,         // 1: placing a belt builds no poles or mounts with it
     WireLength,      // longest power line in metres, if above the game's own cap
+    PowerLinks,      // most power lines on one connection, if above the game's own
     DismantleLimit,  // most things one mass dismantle takes, if above the game's own limit
     MoveSpeed,       // % of the game's walking and sprinting speeds
     JumpHeight,      // % of the game's
@@ -42,10 +48,16 @@ constexpr FSettingInfo SettingInfo[SettingCount] = {
     {TEXT("Hypertweaks.RegenSlowdown"), 100.f, 0.f, 100.f},
     {TEXT("Hypertweaks.RegenWait"), 100.f, 0.f, 100.f},
     {TEXT("Hypertweaks.HubTime"), 100.f, 0.f, 100.f},
+    {TEXT("Hypertweaks.ResearchTime"), 100.f, 0.f, 100.f},
+    {TEXT("Hypertweaks.CraftSpeed"), 100.f, 100.f, 2000.f},
     {TEXT("Hypertweaks.LiftHeight"), 0.f, 0.f, 1000.f},
     {TEXT("Hypertweaks.NodePurity"), 0.f, 0.f, 3.f},
+    {TEXT("Hypertweaks.DayLength"), 100.f, 10.f, 1000.f},
+    {TEXT("Hypertweaks.NightLength"), 100.f, 0.f, 1000.f},
     {TEXT("Hypertweaks.SplineLength"), 0.f, 0.f, 500.f},
+    {TEXT("Hypertweaks.NoPoles"), 0.f, 0.f, 1.f},
     {TEXT("Hypertweaks.WireLength"), 0.f, 0.f, 1000.f},
+    {TEXT("Hypertweaks.PowerLinks"), 0.f, 0.f, 100.f},
     {TEXT("Hypertweaks.DismantleLimit"), 0.f, 0.f, 1000.f}, // sent to the host in one message, which holds 2048 at most
     {TEXT("Hypertweaks.MoveSpeed"), 100.f, 100.f, 500.f},
     {TEXT("Hypertweaks.JumpHeight"), 100.f, 100.f, 500.f},

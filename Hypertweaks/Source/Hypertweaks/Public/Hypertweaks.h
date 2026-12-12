@@ -60,6 +60,8 @@ class HYPERTWEAKS_API AHypertweaksSubsystem : public AModSubsystem, public IFGSa
     UFUNCTION()
     void OnRep_Settings();
     FTimerHandle SettingsTimer;
+    /** The day or night length isn't the game's own. */
+    bool bTimeChanged = false;
     /** This save's settings, in ESetting order. */
     UPROPERTY(ReplicatedUsing = OnRep_Settings)
     TArray<float> Settings;

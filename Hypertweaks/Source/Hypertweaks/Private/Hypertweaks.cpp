@@ -11,8 +11,11 @@
 #include "FGDismantleModeDescriptor.h"
 #include "FGHealthComponent.h"
 #include "FGInventoryComponent.h"
+#include "FGPowerConnectionComponent.h"
 #include "FGSchematic.h"
+#include "FGTimeSubsystem.h"
 #include "FGUnlockSubsystem.h"
+#include "FGWorkBench.h"
 #include "GameFramework/GameModeBase.h"
 #include "Hologram/FGConveyorBeltHologram.h"
 #include "Hologram/FGConveyorLiftHologram.h"
@@ -36,12 +39,13 @@
 #if HYPERTWEAKS_SELFTEST
 #include "Components/SplineComponent.h"
 #include "FGConstructDisqualifier.h"
+#include "Hologram/FGConveyorPoleHologram.h"
 #endif
 
 DEFINE_LOG_CATEGORY(LogHypertweaks);
 IMPLEMENT_MODULE(FDefaultGameModuleImpl, Hypertweaks)
 
-float CurrentSettings[SettingCount] = {0.f, 1.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 0.f, 0.f, 0.f, 0.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f};
+float CurrentSettings[SettingCount] = {0.f, 1.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 0.f, 100.f, 100.f, 0.f, 0.f, 0.f, 0.f, 0.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f};
 
 // The dismantle tool reads its limit from its mode's class when it switches to that mode.
 static void ApplyDismantleLimit()
@@ -109,6 +113,34 @@ class FHypertweaksAccess
         Hologram->GetConstructDisqualifiers(Reasons);
         return Reasons.Contains(Reason);
     }
+    // Builds a 10 m belt standing on both its poles. Returns what was built beside the belt, and how many kinds of item it cost.
+    static FIntPoint BuildBelt(AFGConveyorBeltHologram *Belt)
+    {
+        const FVector Tangent(1000., 0., 0.);
+        Belt->mSplineData = {FSplinePointData(FVector::ZeroVector, Tangent), FSplinePointData(Tangent, Tangent)};
+        Belt->UpdateSplineComponent();
+        int32 Poles = 0;
+        for (AFGHologram *Child : Belt->GetHologramChildren())
+            if (Child->IsA<AFGConveyorPoleHologram>())
+            {
+                Child->mIsDisabled = false;
+                ++Poles;
+            }
+        int32 Cost = 0;
+        for (const FItemAmount &Item : Belt->GetCost(true))
+            Cost += Item.Amount;
+        TArray<AActor *> Built;
+        AActor *Made = Belt->Construct(Built, FNetConstructionID());
+        const int32 Beside = Made ? Built.Num() : -1;
+        for (AFGHologram *Child : Belt->GetHologramChildren())
+            Poles -= Child->IsA<AFGConveyorPoleHologram>() && !Child->mIsDisabled;
+        for (AActor *Actor : Built)
+            if (Actor)
+                Actor->Destroy();
+        if (Made)
+            Made->Destroy();
+        return FIntPoint(Poles == 0 ? Beside : -2, Cost); // -2: a pole was left switched off
+    }
     static void ForgetDamage(AFGCharacterPlayer *Player) { Player->mLastDamageTakenTime = -1000.f; }
     static void JustHurt(AFGCharacterPlayer *Player) { Player->mLastDamageTakenTime = Player->GetWorld()->GetTimeSeconds() - 0.1f; }
     static FString HealingCurve(const AFGCharacterPlayer *Player)
@@ -120,6 +152,45 @@ class FHypertweaksAccess
         return Text;
     }
 #endif
+    // The host's: the game sends both lengths to clients.
+    static void SetDayAndNight(AFGTimeOfDaySubsystem *Time)
+    {
+        const auto *Own = Time->GetClass()->GetDefaultObject<AFGTimeOfDaySubsystem>();
+        Time->mDayLengthMinutes = Own->mDayLengthMinutes * CurrentSettings[DayLength] / 100.f;
+        Time->mNightLengthMinutes = FMath::Max(Own->mNightLengthMinutes * CurrentSettings[NightLength] / 100.f, 0.05f); // the game divides by it
+    }
+
+    // The poles and mounts a belt brings along, switched off while the game prices or builds it, so it neither charges
+    // for them nor builds them. Only for that long: the belt rests on them while you place it.
+    struct FWithoutPoles
+    {
+        TArray<AFGHologram *> Poles;
+        FWithoutPoles(const AFGHologram *Hologram)
+        {
+            if (CurrentSettings[NoPoles] != 0.f && Hologram->IsA<AFGConveyorBeltHologram>())
+                for (AFGHologram *Pole : Hologram->GetHologramChildren())
+                    if (Pole && !Pole->mIsDisabled)
+                    {
+                        Pole->mIsDisabled = true;
+                        Poles.Add(Pole);
+                    }
+        }
+        ~FWithoutPoles()
+        {
+            for (AFGHologram *Pole : Poles)
+                Pole->mIsDisabled = false;
+        }
+    };
+#if PLATFORM_LINUX
+    // SML's hooks return arrays the way only Windows does, and corrupt memory here.
+    static inline TArray<FItemAmount> (*OwnCost)(const AFGHologram *, bool) = nullptr;
+    static TArray<FItemAmount> Cost(const AFGHologram *Hologram, bool bChildren)
+    {
+        const FWithoutPoles Without(Hologram);
+        return OwnCost(Hologram, bChildren);
+    }
+#endif
+
     static void ForgetStackSizes(UFGInventoryComponent *Inventory)
     {
         for (int32 Slot = 0; Slot < Inventory->GetSizeLinear(); ++Slot)
@@ -225,10 +296,35 @@ class FHypertweaksAccess
             if (CurrentSettings[FallDamage] < 100.f && Character->IsA<AFGCharacterPlayer>())
                 Scope.Override(FMath::RoundToInt32(Scope(Character, Speed) * CurrentSettings[FallDamage] / 100.f));
         });
-        // Milestones only: the MAM asks the same function how long research takes.
+        // The MAM asks the same function how long research takes.
         SUBSCRIBE_METHOD(UFGSchematic::GetTimeToComplete, [](auto &Scope, TSubclassOf<UFGSchematic> Schematic) {
             if (CurrentSettings[HubTime] < 100.f && UFGSchematic::GetType(Schematic) == ESchematicType::EST_Milestone)
                 Scope.Override(Scope(Schematic) * CurrentSettings[HubTime] / 100.f);
+            else if (CurrentSettings[ResearchTime] < 100.f && (UFGSchematic::GetType(Schematic) == ESchematicType::EST_MAM || UFGSchematic::GetType(Schematic) == ESchematicType::EST_HardDrive))
+                Scope.Override(Scope(Schematic) * CurrentSettings[ResearchTime] / 100.f);
+        });
+        // Called every frame the craft button is held, on the machine of whoever holds it.
+        SUBSCRIBE_METHOD(UFGWorkBench::Produce, [](auto &Scope, UFGWorkBench *Bench, float Seconds) {
+            if (CurrentSettings[CraftSpeed] > 100.f)
+                Scope(Bench, Seconds * CurrentSettings[CraftSpeed] / 100.f);
+        });
+        SUBSCRIBE_METHOD(UFGCircuitConnectionComponent::GetMaxNumConnections, [](auto &Scope, const UFGCircuitConnectionComponent *Connection) {
+            if (CurrentSettings[PowerLinks] > 0.f && !Connection->IsHidden() && Connection->IsA<UFGPowerConnectionComponent>())
+                if (const int32 Own = Scope(Connection); Own > 0)
+                    Scope.Override(FMath::Max(Own, int32(CurrentSettings[PowerLinks])));
+        });
+#if PLATFORM_LINUX
+        FNativeHookManagerInternal::RegisterHookFunction(TEXT("AFGHologram::GetCost"), ConvertFunctionPointer(&AFGHologram::GetCost), GetMutableDefault<AFGConveyorBeltHologram>(),
+                                                         reinterpret_cast<void *>(&Cost), reinterpret_cast<void **>(&OwnCost));
+#else
+        SUBSCRIBE_METHOD_VIRTUAL(AFGHologram::GetCost, GetMutableDefault<AFGConveyorBeltHologram>(), [](auto &Scope, const AFGHologram *Hologram, bool bChildren) {
+            const FWithoutPoles Without(Hologram);
+            Scope(Hologram, bChildren);
+        });
+#endif
+        SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableHologram::Construct, GetMutableDefault<AFGConveyorBeltHologram>(), [](auto &Scope, AFGBuildableHologram *Hologram, TArray<AActor *> &Children, FNetConstructionID Id) {
+            const FWithoutPoles Without(Hologram);
+            Scope(Hologram, Children, Id);
         });
         SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGConveyorLiftHologram::BeginPlay, GetMutableDefault<AFGConveyorLiftHologram>(), [](AFGConveyorLiftHologram *Lift) { RaiseLift(Lift); });
         SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGConveyorBeltHologram::BeginPlay, GetMutableDefault<AFGConveyorBeltHologram>(), [](AFGConveyorBeltHologram *Belt) { Raise(Belt->mMaxSplineLength, SplineLength); });
@@ -322,7 +418,7 @@ USMLSessionSetting *MakeSetting(UObject *Outer, int32 Index, const FText &Name, 
     Setting->ApplyType = UFGUserSettingApplyType::StaticClass();
     Setting->DisplayName = Name;
     Setting->ToolTip = Tip;
-    if (Index == NodePurity || Index == SawFuel)
+    if (Index == NodePurity || Index == SawFuel || Index == NoPoles)
     {
         auto *Selector = NewObject<UFGUserSetting_IntSelector>(Setting);
         TArray<FText> Names = {NSLOCTEXT("Hypertweaks", "Off", "Off"), NSLOCTEXT("Hypertweaks", "On", "On")};
@@ -378,6 +474,11 @@ void UHypertweaksGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phas
         SessionSettings.Add(MakeSetting(this, HubTime, NSLOCTEXT("Hypertweaks", "HubName", "HUB pod return time (%)"),
                                         NSLOCTEXT("Hypertweaks", "HubTip",
                                                   "How long the HUB's freight pod is away after a milestone. 100 is the game's own time, 0 is straight back. Applies from the next launch.")));
+        SessionSettings.Add(MakeSetting(this, ResearchTime, NSLOCTEXT("Hypertweaks", "ResearchName", "MAM research time (%)"),
+                                        NSLOCTEXT("Hypertweaks", "ResearchTip",
+                                                  "How long research in the MAM takes, hard drives included. 100 is the game's own time, 0 is instant. Applies to research you start afterwards.")));
+        SessionSettings.Add(MakeSetting(this, CraftSpeed, NSLOCTEXT("Hypertweaks", "CraftName", "Hand crafting speed (%)"),
+                                        NSLOCTEXT("Hypertweaks", "CraftTip", "How fast you craft at the Craft Bench and Equipment Workshop. 100 is the game's own speed. Recipes cost the same.")));
         SessionSettings.Add(MakeSetting(this, LiftHeight, NSLOCTEXT("Hypertweaks", "LiftName", "Highest conveyor lift (m)"),
                                         NSLOCTEXT("Hypertweaks", "LiftTip",
                                                   "How tall a single conveyor lift can be built. Anything below the game's own limit of about 48 m changes nothing. Lifts "
@@ -386,12 +487,22 @@ void UHypertweaksGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phas
                                         NSLOCTEXT("Hypertweaks", "PurityTip",
                                                   "Gives every resource node, well and geyser the same purity, in saves you have already started too. Nodes whose purity "
                                                   "the game's own node settings changed when the save was created keep it.")));
+        SessionSettings.Add(MakeSetting(this, DayLength, NSLOCTEXT("Hypertweaks", "DayName", "Day length (%)"),
+                                        NSLOCTEXT("Hypertweaks", "DayTip", "How long daytime lasts. 100 is the game's own length.")));
+        SessionSettings.Add(MakeSetting(this, NightLength, NSLOCTEXT("Hypertweaks", "NightName", "Night length (%)"),
+                                        NSLOCTEXT("Hypertweaks", "NightTip", "How long the night lasts. 100 is the game's own length, 0 passes in about 3 seconds.")));
         SessionSettings.Add(MakeSetting(this, SplineLength, NSLOCTEXT("Hypertweaks", "SplineName", "Longest belt, pipe and rail (m)"),
                                         NSLOCTEXT("Hypertweaks", "SplineTip",
                                                   "How long a single conveyor belt, pipe, hypertube or railway track can be built. Anything below the game's own limits (56 m for belts and pipes, 100 m for hypertubes and rails) changes nothing. What is already built stays if you lower it.")));
+        SessionSettings.Add(MakeSetting(this, NoPoles, NSLOCTEXT("Hypertweaks", "PolesName", "Belts without poles"),
+                                        NSLOCTEXT("Hypertweaks", "PolesTip",
+                                                  "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. You still see them while placing it. Poles already built stay, and you can still build them on their own.")));
         SessionSettings.Add(MakeSetting(this, WireLength, NSLOCTEXT("Hypertweaks", "WireName", "Longest power line (m)"),
                                         NSLOCTEXT("Hypertweaks", "WireTip",
                                                   "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it.")));
+        SessionSettings.Add(MakeSetting(this, PowerLinks, NSLOCTEXT("Hypertweaks", "LinksName", "Power lines per connection"),
+                                        NSLOCTEXT("Hypertweaks", "LinksTip",
+                                                  "How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. 0 is off. Lines already built stay if you lower it.")));
         SessionSettings.Add(MakeSetting(this, DismantleLimit, NSLOCTEXT("Hypertweaks", "DismantleName", "Mass dismantle limit"),
                                         NSLOCTEXT("Hypertweaks", "DismantleTip",
                                                   "How many things you can select to dismantle at once. Anything below the game's own limit of 50 changes nothing. Applies the next time you switch to dismantling.")));
@@ -502,7 +613,15 @@ void AHypertweaksSubsystem::Apply()
             if (It->GetWorld() == GetWorld())
                 FHypertweaksAccess::ForgetStackSizes(*It);
     if (HasAuthority())
+    {
         ApplySlots();
+        const bool bOwnTime = CurrentSettings[DayLength] == 100.f && CurrentSettings[NightLength] == 100.f;
+        if (AFGTimeOfDaySubsystem *Time = AFGTimeOfDaySubsystem::Get(GetWorld()); Time && (bTimeChanged || !bOwnTime))
+        {
+            FHypertweaksAccess::SetDayAndNight(Time);
+            bTimeChanged = !bOwnTime;
+        }
+    }
     ApplyPurity();
     ApplySpeeds();
     FString Values;

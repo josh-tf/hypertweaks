@@ -6,6 +6,7 @@
 #include "FGJumpingStilts.h"
 #include "FGPowerConnectionComponent.h"
 #include "FGRecipe.h"
+#include "FGRecipeManager.h"
 #include "Resources/FGEquipmentDescriptor.h"
 #include "Hologram/FGHologram.h"
 
@@ -367,6 +368,95 @@ struct FHypertweaksSelfTest
             Check(Pod > 0.f && UFGSchematic::GetTimeToComplete(Milestone) == Pod / 4.f && UFGSchematic::GetTimeToComplete(Research) == Mam,
                   FString::Printf(TEXT("pod away %.0f s, at 25%% %.0f s; MAM stays %.0f s"), Pod, UFGSchematic::GetTimeToComplete(Milestone), Mam));
             CurrentSettings[HubTime] = 100.f;
+            CurrentSettings[ResearchTime] = 25.f;
+            Check(Mam > 0.f && UFGSchematic::GetTimeToComplete(Research) == Mam / 4.f && UFGSchematic::GetTimeToComplete(Milestone) == Pod,
+                  FString::Printf(TEXT("research %.0f s, at 25%% %.0f s; pod stays %.0f s"), Mam, UFGSchematic::GetTimeToComplete(Research), UFGSchematic::GetTimeToComplete(Milestone)));
+            CurrentSettings[ResearchTime] = 0.f;
+            TArray<UClass *> Schematics;
+            GetDerivedClasses(UFGSchematic::StaticClass(), Schematics);
+            int32 HardDrives = 0, Slow = 0;
+            for (UClass *Schematic : Schematics)
+                if (UFGSchematic::GetType(Schematic) == ESchematicType::EST_HardDrive)
+                {
+                    ++HardDrives;
+                    Slow += UFGSchematic::GetTimeToComplete(Schematic) != 0.f;
+                }
+            Check(UFGSchematic::GetTimeToComplete(Research) == 0.f && Slow == 0, FString::Printf(TEXT("research at 0%% is instant, and %d hard drive ones, %d not"), HardDrives, Slow));
+            CurrentSettings[ResearchTime] = 100.f;
+        }
+
+        // Day and night
+        auto *Time = AFGTimeOfDaySubsystem::Get(World);
+        Check(Time != nullptr, TEXT("found the time of day"));
+        if (Time)
+        {
+            const float Day = Time->GetDayLength(), Night = Time->GetNightLength();
+            Set(Mod, DayLength, 200.f);
+            Set(Mod, NightLength, 50.f);
+            Check(Day > 0.f && Night > 0.f && Time->GetDayLength() == Day * 2.f && Time->GetNightLength() == Night / 2.f,
+                  FString::Printf(TEXT("day %.1f min, at 200%% %.1f; night %.1f, at 50%% %.1f"), Day, Time->GetDayLength(), Night, Time->GetNightLength()));
+            Set(Mod, NightLength, 0.f);
+            const float None = Time->GetNightLength(), Was = Time->GetDaySeconds();
+            const int32 Days = Time->GetPassedDays();
+            Time->SetDaySeconds(23.f * 3600.f);
+            int32 Frames = 0;
+            while (Time->IsNight() && ++Frames < 1000)
+                Time->Tick(0.033f);
+            Check(None > 0.f && Frames > 0 && Frames < 1000 && Time->GetPassedDays() == Days + 1, FString::Printf(TEXT("night at 0%%: from 23:00 to morning in %.1f s, %d day passed"), Frames * 0.033f, Time->GetPassedDays() - Days));
+            Time->SetDaySeconds(Was);
+            Set(Mod, DayLength, 100.f);
+            Set(Mod, NightLength, 100.f);
+            Check(Time->GetDayLength() == Day && Time->GetNightLength() == Night, TEXT("day and night back to the game's"));
+        }
+
+        // Craft bench
+        UClass *BenchClass = LoadClass<AFGBuildable>(nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/WorkBench/Build_WorkBench.Build_WorkBench_C"));
+        UClass *PlateRecipe = LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Constructor/Recipe_IronPlate.Recipe_IronPlate_C"));
+        UFGInventoryComponent *Materials = NewObject<UFGInventoryComponent>(Mod);
+        Materials->RegisterComponent();
+        Materials->Resize(10);
+        AFGBuildable *BenchActor = BenchClass ? AFGBuildableSubsystem::Get(World)->BeginSpawnBuildable(BenchClass, FTransform(FVector(0., 0., 50000.))) : nullptr;
+        if (BenchActor)
+            BenchActor->FinishSpawning(FTransform(FVector(0., 0., 50000.)));
+        auto *Bench = BenchActor ? BenchActor->FindComponentByClass<UFGWorkBench>() : nullptr;
+        Check(Bench && PlateRecipe, TEXT("found the craft bench and iron plates"));
+        if (Bench && PlateRecipe)
+        {
+            for (const FItemAmount &Item : PlateRecipe->GetDefaultObject<UFGRecipe>()->GetIngredients())
+                Materials->AddStack(FInventoryStack(Item.Amount * 5, Item.ItemClass), true);
+            Bench->SetInventory(Materials);
+            auto Progress = [&](float Setting) {
+                CurrentSettings[CraftSpeed] = Setting;
+                Bench->SetRecipe(PlateRecipe); // starts from nothing
+                Bench->Produce(0.01f);
+                CurrentSettings[CraftSpeed] = 100.f;
+                return Bench->GetManufacturingProgress();
+            };
+            const float Normal = Progress(100.f), Fast = Progress(500.f);
+            Check(Normal > 0.f && FMath::IsNearlyEqual(Fast, Normal * 5.f, Normal * 0.01f), FString::Printf(TEXT("crafting per 0.01 s %.4f, at 500%% %.4f"), Normal, Fast));
+        }
+        if (BenchActor)
+            BenchActor->Destroy();
+
+        // Belts without poles
+        UClass *BeltRecipe = LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorBeltMk1.Recipe_ConveyorBeltMk1_C"));
+        UClass *PoleRecipe = LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorPole.Recipe_ConveyorPole_C"));
+        Check(BeltRecipe && PoleRecipe, TEXT("found the belt and its pole"));
+        if (BeltRecipe && PoleRecipe)
+        {
+            AFGRecipeManager::Get(World)->AddAvailableRecipe(PoleRecipe);
+            auto Build = [&](float Setting) {
+                CurrentSettings[NoPoles] = Setting;
+                auto *Belt = Cast<AFGConveyorBeltHologram>(AFGHologram::SpawnHologramFromRecipe(BeltRecipe, Mod, FVector(0., 0., 50000.)));
+                const FIntPoint Result = Belt ? FHypertweaksAccess::BuildBelt(Belt) : FIntPoint(-3, 0);
+                if (Belt)
+                    Belt->Destroy();
+                CurrentSettings[NoPoles] = 0.f;
+                return Result;
+            };
+            const FIntPoint With = Build(0.f), Without = Build(1.f);
+            Check(With.X == 2 && Without.X == 0 && Without.Y > 0 && Without.Y < With.Y,
+                  FString::Printf(TEXT("a belt builds %d poles and costs %d items; without poles %d and %d"), With.X, With.Y, Without.X, Without.Y));
         }
 
         // Lifts
@@ -403,6 +493,14 @@ struct FHypertweaksSelfTest
                 Poles[Index]->FinishSpawning(At);
                 Ends[Index] = Poles[Index]->FindComponentByClass<UFGPowerConnectionComponent>();
             }
+            auto Links = [&](float Setting) {
+                CurrentSettings[PowerLinks] = Setting;
+                const int32 Most = Ends[0]->GetMaxNumConnections();
+                CurrentSettings[PowerLinks] = 0.f;
+                return Most;
+            };
+            const int32 OwnLinks = Links(0.f), FewLinks = Links(1.f), ManyLinks = Links(20.f);
+            Check(OwnLinks > 1 && FewLinks == OwnLinks && ManyLinks == 20, FString::Printf(TEXT("lines on a power pole %d, at 1 %d, at 20 %d"), OwnLinks, FewLinks, ManyLinks));
             auto TooLong = [&](float Setting, int32 To) {
                 CurrentSettings[WireLength] = Setting;
                 auto *Wire = Cast<AFGWireHologram>(AFGHologram::SpawnHologramFromRecipe(WireRecipe, Mod, FVector(0., 0., 50000.)));
