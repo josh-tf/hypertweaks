@@ -179,6 +179,7 @@ USMLSessionSetting *MakeSetting(UObject *Outer, int32 Index, const FText &Name, 
         auto *Selector = NewObject<UFGUserSetting_IntSelector>(Setting);
         const FText Names[] = {NSLOCTEXT("Hypertweaks", "PurityMap", "As on the map"), NSLOCTEXT("Hypertweaks", "PurityImpure", "All impure"),
                                NSLOCTEXT("Hypertweaks", "PurityNormal", "All normal"), NSLOCTEXT("Hypertweaks", "PurityPure", "All pure")};
+        Selector->IntegerSelectionValues.Reset(); // a new one comes with the game's graphics quality choices
         for (int32 Value = 0; Value < UE_ARRAY_COUNT(Names); ++Value)
         {
             FIntegerSelection &Choice = Selector->IntegerSelectionValues.AddDefaulted_GetRef();
