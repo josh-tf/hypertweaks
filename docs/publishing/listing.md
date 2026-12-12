@@ -1,0 +1,70 @@
+<!-- ficsit.app listing for Hypertweaks. Short description (max 128 characters):
+Bigger inventory and stacks, longer belts and power lines, faster movement, taller lifts and more. All off by default.
+-->
+<img alt="Hypertweaks" src="https://raw.githubusercontent.com/josh-tf/hypertweaks/main/docs/media/banner.png" width="860">
+
+**Quality of life tweaks in one mod, all off until you change one.**
+
+A bigger inventory and stacks, gentler falls and healing, a faster HUB pod, taller conveyor lifts, longer belts, pipes, rails and power lines, faster movement, higher jumps, bigger mass dismantles, a stronger chainsaw and resource node purity. Each has its own setting, kept in each save.
+
+## Quick start
+
+1. Open pause menu > **Session Settings** > **Hypertweaks**. The settings are on the new game screen too.
+2. Change the ones you want. There is nothing to research or build.
+
+## Settings
+
+| Setting | Range | Off | What it does |
+| --- | --- | --- | --- |
+| Extra inventory slots | 0 to 300 | 0 | Added to the slots you have unlocked, for every player. |
+| Stack size multiplier | 1 to 100 | 1 | More of each item per slot, everywhere: inventories, containers, machines and vehicles. Fluids and one-per-slot items such as equipment don't change. |
+| Fall damage (%) | 0 to 100 | 100 | Damage you take from falling. 0 is none. |
+| Health regeneration speed (%) | 100 to 2,000 | 100 | How fast you heal by yourself. |
+| Healing slowdown (%) | 0 to 100 | 100 | The game heals you slower the healthier you are. 0 keeps its fastest rate all the way to full. |
+| Healing wait after damage (%) | 0 to 100 | 100 | How long healing pauses after you take damage. 0 is no wait. |
+| HUB pod return time (%) | 0 to 100 | 100 | How long the freight pod is away after a milestone. 0 is straight back. MAM research isn't affected. |
+| Highest conveyor lift (m) | 0 to 1,000 | 0 | How tall one lift can be. Below the game's own limit (about 48 m) it changes nothing. |
+| Resource node purity | as on the map, all impure, all normal or all pure | as on the map | Every resource node, well and geyser, in saves you have already started too. |
+| Longest belt, pipe and rail (m) | 0 to 500 | 0 | How long one conveyor belt, pipe, hypertube or railway track can be. Below the game's own limits (56 m for belts and pipes, 100 m for hypertubes and rails) it changes nothing. |
+| Longest power line (m) | 0 to 1,000 | 0 | How long one power line can be, between power towers too. Below the game's own limits it changes nothing. |
+| Mass dismantle limit | 0 to 1,000 | 0 | How many things you can select to dismantle at once. Below the game's own limit (50) it changes nothing. |
+| Movement speed (%) | 100 to 500 | 100 | Walking and sprinting. Blade Runners still add their own boost. |
+| Jump height (%) | 100 to 500 | 100 | How high you jump. Landing back on level ground doesn't hurt, even at 500. |
+| Ladder speed (%) | 100 to 500 | 100 | How fast you climb ladders. |
+| Zipline speed (%) | 100 to 500 | 100 | How fast you ride ziplines. |
+| Flying speed (%) | 100 to 500 | 100 | Hoverpacks and the game's flight mode. Jetpacks don't change. |
+| Chainsaw clearing radius (%) | 100 to 1,000 | 100 | How far around a tree the chainsaw also clears plants. |
+| Chainsaw cutting time (%) | 0 to 100 | 100 | How long a tree takes to cut down. 0 is almost instant. |
+| Chainsaw burns any fuel | off or on | off | When its own fuel runs out, the chainsaw burns any other solid or packaged fuel you carry, the weakest first. Never nuclear fuel rods. |
+
+Settings apply straight away, except:
+
+- **Stack size:** save and load afterwards, so machines and items already on belts pick it up.
+- **HUB pod return time:** applies from the next launch.
+- **Lengths and mass dismantle:** apply the next time you pick that building or switch to dismantling.
+
+**Nothing is deleted when you turn a setting down.** Extra slots stay up to your last full one, overfull stacks stay until you use them up, and anything already built stays.
+
+**Node purity isn't written to your save.** Set it back to "As on the map" and the map's own purity returns. Nodes whose purity the game's own node settings changed when the save was created keep it.
+
+**Before you uninstall,** empty the extra slots, then set the slots to 0 and the stack size to 1.
+
+## Compatibility
+
+Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers; use the same mod version on host and clients. Clients follow the host's settings. Beta: keep a backup of your saves.
+
+## Learn more
+
+[Source](https://github.com/josh-tf/hypertweaks) · [Report a problem](https://github.com/josh-tf/hypertweaks/issues)
+
+Got an idea for a mod? Email me at `satisfactory (at) josh.tf` and I'll look into it.
+
+## See also
+
+- **[Hyperbelt](https://ficsit.app/mod/Hyperbelt)**: six tiers of conveyor belt and lift, up to 240,000 items a minute.
+- **[Hyperpipes](https://ficsit.app/mod/Hyperpipes)**: six tiers of pipe, up to 60,000 m³ of fluid a minute.
+- **[Teleport Logistics](https://ficsit.app/mod/TeleportLogistics)**: send items and fluids between distant factories over named routes, and travel between your outposts.
+
+## Credits
+
+Satisfactory and FICSIT belong to Coffee Stain; this is an unofficial mod.
