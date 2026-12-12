@@ -14,6 +14,17 @@ enum ESetting : int32
     HubTime,         // % of the game's hub pod return time
     LiftHeight,      // highest conveyor lift in metres, if above the game's own cap
     NodePurity,      // 0: the map's, 1: impure, 2: normal, 3: pure
+    SplineLength,    // longest belt, pipe and rail in metres, if above the game's own cap
+    WireLength,      // longest power line in metres, if above the game's own cap
+    DismantleLimit,  // most things one mass dismantle takes, if above the game's own limit
+    MoveSpeed,       // % of the game's walking and sprinting speeds
+    JumpHeight,      // % of the game's
+    LadderSpeed,     // % of the game's
+    ZiplineSpeed,    // % of the game's
+    FlySpeed,        // % of the game's flight mode and hoverpack speeds
+    SawRadius,       // % of how far around a cut tree the chainsaw also clears
+    SawTime,         // % of the game's time to cut a tree
+    SawFuel,         // 1: the chainsaw burns other fuels when its own runs out
     SettingCount
 };
 
@@ -33,6 +44,17 @@ constexpr FSettingInfo SettingInfo[SettingCount] = {
     {TEXT("Hypertweaks.HubTime"), 100.f, 0.f, 100.f},
     {TEXT("Hypertweaks.LiftHeight"), 0.f, 0.f, 1000.f},
     {TEXT("Hypertweaks.NodePurity"), 0.f, 0.f, 3.f},
+    {TEXT("Hypertweaks.SplineLength"), 0.f, 0.f, 500.f},
+    {TEXT("Hypertweaks.WireLength"), 0.f, 0.f, 1000.f},
+    {TEXT("Hypertweaks.DismantleLimit"), 0.f, 0.f, 1000.f}, // sent to the host in one message, which holds 2048 at most
+    {TEXT("Hypertweaks.MoveSpeed"), 100.f, 100.f, 500.f},
+    {TEXT("Hypertweaks.JumpHeight"), 100.f, 100.f, 500.f},
+    {TEXT("Hypertweaks.LadderSpeed"), 100.f, 100.f, 500.f},
+    {TEXT("Hypertweaks.ZiplineSpeed"), 100.f, 100.f, 500.f},
+    {TEXT("Hypertweaks.FlySpeed"), 100.f, 100.f, 500.f},
+    {TEXT("Hypertweaks.SawRadius"), 100.f, 100.f, 1000.f},
+    {TEXT("Hypertweaks.SawTime"), 100.f, 0.f, 100.f},
+    {TEXT("Hypertweaks.SawFuel"), 0.f, 0.f, 1.f},
 };
 
 extern float CurrentSettings[SettingCount];

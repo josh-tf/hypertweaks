@@ -1,6 +1,12 @@
 // In-game checks for every setting, on a dedicated server with nobody on it. Test builds only: scripts/self-test.sh.
 #include "Buildables/FGBuildableResourceExtractorBase.h"
+#include "Buildables/FGBuildablePowerPole.h"
+#include "Equipment/FGBuildGun.h"
 #include "FGBuildableSubsystem.h"
+#include "FGJumpingStilts.h"
+#include "FGPowerConnectionComponent.h"
+#include "FGRecipe.h"
+#include "Resources/FGEquipmentDescriptor.h"
 #include "Hologram/FGHologram.h"
 
 struct FHypertweaksSelfTest
@@ -23,6 +29,41 @@ struct FHypertweaksSelfTest
             if (!It->IsA<AFGResourceDeposit>())
                 ++Count[FMath::Min<int32>(It->GetResourcePurity(), 3)];
         return FString::Printf(TEXT("%d impure, %d normal, %d pure"), Count[0], Count[1], Count[2]);
+    }
+    template <class T> static T *SpawnEquipment(UWorld *World, AFGCharacterPlayer *Player)
+    {
+        TArray<UClass *> Items;
+        GetDerivedClasses(UFGEquipmentDescriptor::StaticClass(), Items);
+        for (UClass *Item : Items)
+            if (UClass *Class = UFGEquipmentDescriptor::GetEquipmentClass(Item); Class && Class->IsChildOf<T>())
+            {
+                FActorSpawnParameters Params;
+                Params.Owner = Player;
+                Params.Instigator = Player;
+                return World->SpawnActor<T>(Class, Player->GetActorTransform(), Params);
+            }
+        return nullptr;
+    }
+    // Shorter than the game's cap, longer than it, and longer with the setting raised.
+    template <class T> static void Length(AHypertweaksSubsystem *Mod, const TCHAR *Name, float Short, float Long, UClass *Reason)
+    {
+        UClass *Recipe = LoadClass<UFGRecipe>(nullptr, *FString::Printf(TEXT("/Game/FactoryGame/Recipes/Buildings/%s.%s_C"), Name, Name));
+        auto TooLong = [&](float Setting, float Metres) {
+            CurrentSettings[SplineLength] = Setting;
+            T *Hologram = Recipe ? Cast<T>(AFGHologram::SpawnHologramFromRecipe(Recipe, Mod, FVector(0., 0., 50000.))) : nullptr;
+            const int32 Result = Hologram ? FHypertweaksAccess::TooLong(Hologram, Metres, Reason) : -1;
+            if (Hologram)
+            {
+                UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST %s set to %.0f m, %.0f m long: %s cm"), Name, Setting, Metres, *FHypertweaksAccess::Caps(Hologram));
+                Hologram->Destroy();
+            }
+            CurrentSettings[SplineLength] = 0.f;
+            return Result;
+        };
+        const int32 Results[] = {TooLong(0.f, Short), TooLong(0.f, Long), TooLong(10.f, Short), TooLong(Long + 1.f, Long), TooLong(Long - 10.f, Long)};
+        Check(Results[0] == 0 && Results[1] == 1 && Results[2] == 0 && Results[3] == 0 && Results[4] == 1,
+              FString::Printf(TEXT("%s too long? %.0f m %d, %.0f m %d; set to 10 m: %.0f m %d; set just above: %d, just below: %d"), Name, Short, Results[0], Long,
+                              Results[1], Short, Results[2], Results[3], Results[4]));
     }
     static float Heal(AFGCharacterPlayer *Player, float Seconds)
     {
@@ -82,10 +123,13 @@ struct FHypertweaksSelfTest
             const int32 Slots = Bag->GetSizeLinear();
             Set(Mod, InventorySlots, 50.f);
             Check(Bag->GetSizeLinear() == Slots + 50, FString::Printf(TEXT("50 more slots: %d to %d"), Slots, Bag->GetSizeLinear()));
+            // After a load the game counts unlocks from bought milestones again, so this one may add nothing the second time.
+            const int32 UnlockedBefore = AFGUnlockSubsystem::Get(World)->GetNumTotalInventorySlots();
             AFGUnlockSubsystem::Get(World)->UnlockInventorySlots(5);
-            Check(Bag->GetSizeLinear() == Slots + 55, FString::Printf(TEXT("5 unlocked on top: %d"), Bag->GetSizeLinear()));
+            const int32 More = AFGUnlockSubsystem::Get(World)->GetNumTotalInventorySlots() - UnlockedBefore;
+            Check(Bag->GetSizeLinear() == Slots + 50 + More, FString::Printf(TEXT("%d unlocked on top: %d"), More, Bag->GetSizeLinear()));
             auto *Second = World->SpawnActor<AFGCharacterPlayer>(PlayerClass, FTransform(FVector(0., 0., 60000.)), Always);
-            Check(Second->GetInventory()->GetSizeLinear() == Slots + 55, FString::Printf(TEXT("a player joining later has them too: %d"), Second->GetInventory()->GetSizeLinear()));
+            Check(Second->GetInventory()->GetSizeLinear() == Slots + 50 + More, FString::Printf(TEXT("a player joining later has them too: %d"), Second->GetInventory()->GetSizeLinear()));
             Second->Destroy();
             const int32 Had = Bag->GetNumItems(Plate); // the starting items
             Bag->AddStackToIndex(Slots + 20, FInventoryStack(7, Plate));
@@ -93,7 +137,7 @@ struct FHypertweaksSelfTest
             Check(Bag->GetSizeLinear() == Slots + 21 && Bag->GetNumItems(Plate) == Had + 7 && Mod->bSlotsAdded, FString::Printf(TEXT("off with an item in an extra slot keeps it: %d slots, %d plates"), Bag->GetSizeLinear(), Bag->GetNumItems(Plate)));
             Bag->Empty();
             Mod->Apply();
-            Check(Bag->GetSizeLinear() == Slots + 5 && !Mod->bSlotsAdded, FString::Printf(TEXT("emptied, the extra slots go: %d"), Bag->GetSizeLinear()));
+            Check(Bag->GetSizeLinear() == Slots + More && !Mod->bSlotsAdded, FString::Printf(TEXT("emptied, the extra slots go: %d"), Bag->GetSizeLinear()));
 
             const int32 Vanilla = UFGItemDescriptor::GetStackSize(Plate);
             Bag->AddStack(FInventoryStack(Vanilla, Plate), true);
@@ -170,6 +214,145 @@ struct FHypertweaksSelfTest
             const float NoWait = Heal(Player, 0.1f);
             Check(Waiting == 0.f && NoWait > 0.f, FString::Printf(TEXT("just hurt: heals %.3f, with no wait %.3f"), Waiting, NoWait));
             CurrentSettings[RegenSlowdown] = CurrentSettings[RegenWait] = 100.f;
+
+            // Speeds, each with its own setting, and with Blade Runners on
+            UFGCharacterMovementComponent *Movement = Player->GetFGMovementComponent();
+            auto Speeds = [&] {
+                return TArray<float>{Movement->MaxWalkSpeed, Movement->mMaxSprintSpeed, FMath::Square(Movement->GetMaxJumpZVelocity()), Movement->mClimbSpeed,
+                                     FHypertweaksAccess::Zipline(Movement), Movement->MaxFlySpeed, FHypertweaksAccess::FlySprint(Movement)};
+            };
+            const TArray<float> OwnSpeeds = Speeds();
+            const ESetting SpeedSettings[] = {MoveSpeed, MoveSpeed, JumpHeight, LadderSpeed, ZiplineSpeed, FlySpeed, FlySpeed};
+            const TCHAR *SpeedNames[] = {TEXT("walk"), TEXT("sprint"), TEXT("jump (speed squared)"), TEXT("ladder"), TEXT("zipline"), TEXT("fly"), TEXT("fly sprint")};
+            for (ESetting Setting : {MoveSpeed, JumpHeight, LadderSpeed, ZiplineSpeed, FlySpeed})
+            {
+                Set(Mod, Setting, 300.f);
+                Mod->Apply();
+                const TArray<float> Now = Speeds();
+                bool bOnlyThese = true;
+                FString Changed;
+                for (int32 Index = 0; Index < Now.Num(); ++Index)
+                {
+                    const float Want = OwnSpeeds[Index] * (SpeedSettings[Index] == Setting ? 3.f : 1.f);
+                    bOnlyThese &= OwnSpeeds[Index] > 0.f && FMath::IsNearlyEqual(Now[Index], Want, Want * 0.001f);
+                    if (SpeedSettings[Index] == Setting)
+                        Changed += FString::Printf(TEXT(" %s %.0f to %.0f"), SpeedNames[Index], OwnSpeeds[Index], Now[Index]);
+                }
+                Check(bOnlyThese, FString::Printf(TEXT("%s at 300%% changes only:%s"), SettingInfo[Setting].Key + 12, *Changed));
+                Set(Mod, Setting, 100.f);
+            }
+            for (float Height : {100.f, 200.f, 300.f, 500.f})
+                UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST landing a %.0f%% jump: %d damage, with Blade Runners' 1.5x speed %d"), Height,
+                       Player->CalculateFallDamage(-Movement->JumpZVelocity * FMath::Sqrt(Height / 100.f)),
+                       Player->CalculateFallDamage(-1.5f * Movement->JumpZVelocity * FMath::Sqrt(Height / 100.f)));
+            auto *Pack = SpawnEquipment<AFGHoverPack>(World, Player);
+            Check(Pack != nullptr, TEXT("spawned a hoverpack"));
+            if (Pack)
+            {
+                const float Hover = Pack->GetHoverSpeed(false), Accelerate = Pack->GetHoverAccelerationSpeed(false);
+                CurrentSettings[FlySpeed] = 200.f;
+                Pack->Tick(0.01f);
+                Check(Hover > 0.f && Pack->GetHoverSpeed(false) == Hover * 2.f && Pack->GetHoverAccelerationSpeed(false) == Accelerate * 2.f,
+                      FString::Printf(TEXT("hoverpack %.0f to %.0f"), Hover, Pack->GetHoverSpeed(false)));
+                CurrentSettings[FlySpeed] = 100.f;
+                Pack->Tick(0.01f);
+                Check(Pack->GetHoverSpeed(false) == Hover, TEXT("hoverpack back to the game's"));
+                Pack->Destroy();
+            }
+            auto *Stilts = SpawnEquipment<AFGJumpingStilts>(World, Player);
+            Check(Stilts != nullptr, TEXT("spawned Blade Runners"));
+            const float Sprint = Movement->mMaxSprintSpeed;
+            float Worn = 0.f;
+            if (Stilts)
+            {
+                Stilts->Equip(Player);
+                Worn = FHypertweaksAccess::SprintSpeed(Movement);
+                Stilts->UnEquip();
+            }
+            Set(Mod, MoveSpeed, 200.f);
+            if (Stilts)
+            {
+                Stilts->Equip(Player);
+                const float Worn2 = FHypertweaksAccess::SprintSpeed(Movement);
+                Stilts->UnEquip();
+                Check(Worn > Sprint && FMath::IsNearlyEqual(Worn2, Worn * 2.f, 1.f) && Movement->mMaxSprintSpeed == Sprint * 2.f,
+                      FString::Printf(TEXT("Blade Runners sprint %.0f, at 200%% %.0f, taken off %.0f"), Worn, Worn2, Movement->mMaxSprintSpeed));
+                Stilts->Equip(Player);
+                Set(Mod, MoveSpeed, 100.f);
+                Check(FMath::IsNearlyEqual(FHypertweaksAccess::SprintSpeed(Movement), Worn, 1.f), FString::Printf(TEXT("off while wearing them: %.0f"), FHypertweaksAccess::SprintSpeed(Movement)));
+                Stilts->UnEquip();
+                Stilts->Destroy();
+            }
+            Set(Mod, MoveSpeed, 100.f);
+            bool bBack = true;
+            const TArray<float> Final = Speeds();
+            for (int32 Index = 0; Index < Final.Num(); ++Index)
+                bBack &= FMath::IsNearlyEqual(Final[Index], OwnSpeeds[Index], OwnSpeeds[Index] * 0.001f);
+            Check(bBack, TEXT("every speed back to the game's"));
+
+            auto *Saw = SpawnEquipment<AFGChainsaw>(World, Player);
+            Check(Saw != nullptr, TEXT("spawned a chainsaw"));
+            if (Saw)
+            {
+                const float Radius = FHypertweaksAccess::Radius(Saw), Cut = FHypertweaksAccess::CutTime(Saw);
+                CurrentSettings[SawRadius] = 300.f;
+                CurrentSettings[SawTime] = 50.f;
+                Saw->Tick(0.01f);
+                Check(Radius > 0.f && FHypertweaksAccess::Radius(Saw) == Radius * 3.f && FHypertweaksAccess::CutTime(Saw) == Cut / 2.f,
+                      FString::Printf(TEXT("chainsaw radius %.0f to %.0f cm, cut %.2f to %.2f s"), Radius, FHypertweaksAccess::Radius(Saw), Cut, FHypertweaksAccess::CutTime(Saw)));
+                CurrentSettings[SawTime] = 0.f;
+                Saw->Tick(0.01f);
+                Check(FHypertweaksAccess::CutTime(Saw) > 0.f, FString::Printf(TEXT("cut time at 0%% %.2f s"), FHypertweaksAccess::CutTime(Saw)));
+                // Fuel: what it burns with these in the bag, or nothing
+                auto Burns = [&](float Setting, TArray<const TCHAR *> Paths) {
+                    CurrentSettings[SawFuel] = Setting;
+                    Bag->Empty();
+                    TArray<UClass *> Items;
+                    for (const TCHAR *Path : Paths)
+                    {
+                        Items.Add(LoadClass<UFGItemDescriptor>(nullptr, Path));
+                        Check(Items.Last() && Bag->AddStack(FInventoryStack(5, Items.Last()), true) == 5, FString::Printf(TEXT("carrying %s"), Path));
+                    }
+                    Saw->Tick(0.01f);
+                    const bool bBurns = FHypertweaksAccess::BurnsFuel(Saw);
+                    FString Used = bBurns ? TEXT("?") : TEXT("nothing");
+                    for (UClass *Item : Items)
+                        if (Item && Bag->GetNumItems(Item) == 4)
+                            Used = Item->GetName();
+                    Bag->Empty();
+                    CurrentSettings[SawFuel] = 0.f;
+                    return Used;
+                };
+                const TCHAR *Biofuel = TEXT("/Game/FactoryGame/Resource/Parts/BioFuel/Desc_Biofuel.Desc_Biofuel_C");
+                const TCHAR *Coal = TEXT("/Game/FactoryGame/Resource/RawResources/Coal/Desc_Coal.Desc_Coal_C");
+                const TCHAR *Wood = TEXT("/Game/FactoryGame/Resource/Parts/GenericBiomass/Desc_Wood.Desc_Wood_C");
+                const TCHAR *Packaged = TEXT("/Game/FactoryGame/Resource/Parts/Fuel/Desc_Fuel.Desc_Fuel_C");
+                const TCHAR *Iron = TEXT("/Game/FactoryGame/Resource/Parts/IronPlate/Desc_IronPlate.Desc_IronPlate_C");
+                const TCHAR *Rod = TEXT("/Game/FactoryGame/Resource/Parts/NuclearFuelRod/Desc_NuclearFuelRod.Desc_NuclearFuelRod_C");
+                const FString Fuels[] = {Burns(0.f, {Biofuel}), Burns(0.f, {Coal}), Burns(1.f, {Coal}), Burns(1.f, {Packaged}), Burns(1.f, {Coal, Wood}), Burns(1.f, {Coal, Biofuel}), Burns(1.f, {Iron, Rod})};
+                Check(Fuels[0] == TEXT("Desc_Biofuel_C") && Fuels[1] == TEXT("nothing"), FString::Printf(TEXT("any fuel off: from biofuel it burns %s, from coal %s"), *Fuels[0], *Fuels[1]));
+                Check(Fuels[2] == TEXT("Desc_Coal_C") && Fuels[3] == TEXT("Desc_Fuel_C"), FString::Printf(TEXT("any fuel on: from coal %s, from packaged fuel %s"), *Fuels[2], *Fuels[3]));
+                Check(Fuels[4] == TEXT("Desc_Wood_C") && Fuels[5] == TEXT("Desc_Biofuel_C") && Fuels[6] == TEXT("nothing"),
+                      FString::Printf(TEXT("from coal and wood %s, from coal and biofuel %s, from iron plates and a fuel rod %s"), *Fuels[4], *Fuels[5], *Fuels[6]));
+                CurrentSettings[SawRadius] = CurrentSettings[SawTime] = 100.f;
+                Saw->Tick(0.01f);
+                Check(FHypertweaksAccess::Radius(Saw) == Radius && FHypertweaksAccess::CutTime(Saw) == Cut, TEXT("chainsaw back to the game's"));
+                Saw->Destroy();
+            }
+
+            auto *Gun = Player->GetBuildGun();
+            auto *Dismantle = Gun ? Cast<UFGBuildGunStateDismantle>(Gun->GetBuildGunStateFor(EBuildGunState::BGS_DISMANTLE)) : nullptr;
+            Check(Dismantle != nullptr, TEXT("found the dismantle tool"));
+            if (Dismantle)
+            {
+                auto Limit = [&](float Setting) {
+                    CurrentSettings[DismantleLimit] = Setting;
+                    Dismantle->OnBuildGunModeChanged(Dismantle->GetInitialBuildGunMode()); // what the build gun does when you press dismantle
+                    return Dismantle->GetMaxNumPendingDismantleActors();
+                };
+                const int32 Own = Limit(0.f), Low = Limit(10.f), High = Limit(500.f), Back = Limit(0.f);
+                Check(Own > 0 && Low == Own && High == 500 && Back == Own, FString::Printf(TEXT("mass dismantle %d, at 10 %d, at 500 %d, off again %d"), Own, Low, High, Back));
+            }
             Player->Destroy();
         }
 
@@ -199,6 +382,41 @@ struct FHypertweaksSelfTest
         const float Own = Cap(0.f), Low = Cap(10.f), High = Cap(500.f);
         CurrentSettings[LiftHeight] = 0.f;
         Check(Own > 0.f && Low == Own && High == 50000.f, FString::Printf(TEXT("lift cap %.0f cm, at 10 m %.0f, at 500 m %.0f"), Own, Low, High));
+
+        // Belts, pipes, hypertubes, rails and power lines
+        Length<AFGConveyorBeltHologram>(Mod, TEXT("Recipe_ConveyorBeltMk1"), 50.f, 200.f, UFGCDConveyorTooLong::StaticClass());
+        Length<AFGPipelineHologram>(Mod, TEXT("Recipe_Pipeline"), 50.f, 200.f, UFGCDPipeTooLong::StaticClass());
+        Length<AFGPipelineHologram>(Mod, TEXT("Recipe_PipeHyper"), 50.f, 200.f, UFGCDPipeTooLong::StaticClass());
+        Length<AFGRailroadTrackHologram>(Mod, TEXT("Recipe_RailroadTrack"), 90.f, 200.f, UFGCDTrackTooLong::StaticClass());
+        UClass *PoleClass = LoadClass<AFGBuildable>(nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/PowerPoleMk1/Build_PowerPoleMk1.Build_PowerPoleMk1_C"));
+        UClass *WireRecipe = LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_PowerLine.Recipe_PowerLine_C"));
+        Check(PoleClass && WireRecipe, TEXT("found the power pole and line"));
+        if (PoleClass && WireRecipe)
+        {
+            AFGBuildable *Poles[3];
+            UFGPowerConnectionComponent *Ends[3];
+            const float Away[] = {0.f, 50.f, 250.f};
+            for (int32 Index = 0; Index < 3; ++Index)
+            {
+                const FTransform At(FVector(Away[Index] * 100., 0., 50000.));
+                Poles[Index] = AFGBuildableSubsystem::Get(World)->BeginSpawnBuildable(PoleClass, At);
+                Poles[Index]->FinishSpawning(At);
+                Ends[Index] = Poles[Index]->FindComponentByClass<UFGPowerConnectionComponent>();
+            }
+            auto TooLong = [&](float Setting, int32 To) {
+                CurrentSettings[WireLength] = Setting;
+                auto *Wire = Cast<AFGWireHologram>(AFGHologram::SpawnHologramFromRecipe(WireRecipe, Mod, FVector(0., 0., 50000.)));
+                const int32 Result = Wire ? FHypertweaksAccess::WireTooLong(Wire, Ends[0], Ends[To]) : -1;
+                if (Wire)
+                    Wire->Destroy();
+                CurrentSettings[WireLength] = 0.f;
+                return Result;
+            };
+            const int32 Near = TooLong(0.f, 1), Far = TooLong(0.f, 2), Raised = TooLong(300.f, 2), Under = TooLong(200.f, 2);
+            Check(Near == 0 && Far == 1 && Raised == 0 && Under == 1, FString::Printf(TEXT("power line too long? 50 m %d, 250 m %d, set to 300 m %d, set to 200 m %d"), Near, Far, Raised, Under));
+            for (AFGBuildable *Pole : Poles)
+                Pole->Destroy();
+        }
         UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST done, %d failed"), Failures);
     }
 };

@@ -3,18 +3,28 @@
 #include "Buildables/FGBuildableGeneratorGeoThermal.h"
 #include "Buildables/FGBuildableResourceExtractor.h"
 #include "EngineUtils.h"
+#include "Equipment/FGBuildGunDismantle.h"
+#include "Equipment/FGChainsaw.h"
+#include "Equipment/FGHoverPack.h"
+#include "FGCharacterMovementComponent.h"
 #include "FGCharacterPlayer.h"
+#include "FGDismantleModeDescriptor.h"
 #include "FGHealthComponent.h"
 #include "FGInventoryComponent.h"
 #include "FGSchematic.h"
 #include "FGUnlockSubsystem.h"
 #include "GameFramework/GameModeBase.h"
+#include "Hologram/FGConveyorBeltHologram.h"
 #include "Hologram/FGConveyorLiftHologram.h"
+#include "Hologram/FGPipelineHologram.h"
+#include "Hologram/FGRailroadTrackHologram.h"
+#include "Hologram/FGWireHologram.h"
 #include "Kismet/GameplayStatics.h"
 #include "Modules/ModuleManager.h"
 #include "Net/UnrealNetwork.h"
 #include "Patching/NativeHookManager.h"
 #include "Resources/FGItemDescriptor.h"
+#include "Resources/FGItemDescriptorNuclearFuel.h"
 #include "Resources/FGResourceDeposit.h"
 #include "Resources/FGResourceNode.h"
 #include "SessionSettings/SessionSetting.h"
@@ -23,11 +33,33 @@
 #include "Settings/FGUserSettingApplyType.h"
 #include "TimerManager.h"
 #include "UObject/UObjectIterator.h"
+#if HYPERTWEAKS_SELFTEST
+#include "Components/SplineComponent.h"
+#include "FGConstructDisqualifier.h"
+#endif
 
 DEFINE_LOG_CATEGORY(LogHypertweaks);
 IMPLEMENT_MODULE(FDefaultGameModuleImpl, Hypertweaks)
 
-float CurrentSettings[SettingCount] = {0.f, 1.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 0.f};
+float CurrentSettings[SettingCount] = {0.f, 1.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 0.f, 0.f, 0.f, 0.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f};
+
+// The dismantle tool reads its limit from its mode's class when it switches to that mode.
+static void ApplyDismantleLimit()
+{
+    static TMap<TWeakObjectPtr<UClass>, int32> Original;
+    static const FIntProperty *Limit = FindFProperty<FIntProperty>(UFGDismantleModeDescriptor::StaticClass(), TEXT("mMultiDismantleLimit"));
+    if (!Limit || (CurrentSettings[DismantleLimit] == 0.f && Original.IsEmpty()))
+        return;
+    TArray<UClass *> Modes;
+    GetDerivedClasses(UFGDismantleModeDescriptor::StaticClass(), Modes);
+    for (UClass *Mode : Modes)
+    {
+        UObject *Defaults = Mode->GetDefaultObject();
+        const int32 Own = Original.FindOrAdd(Mode, Limit->GetPropertyValue_InContainer(Defaults));
+        if (Own > 0) // 0: this mode has no mass dismantle
+            Limit->SetPropertyValue_InContainer(Defaults, FMath::Max(Own, int32(CurrentSettings[DismantleLimit])));
+    }
+}
 
 // Friend of the game classes in Config/AccessTransformers.ini.
 class FHypertweaksAccess
@@ -35,6 +67,48 @@ class FHypertweaksAccess
   public:
 #if HYPERTWEAKS_SELFTEST
     static float LiftCap(const AFGConveyorLiftHologram *Lift) { return Lift->mMaximumHeight; }
+    static float Radius(const AFGChainsaw *Saw) { return Saw->mCollateralPickupRadius; }
+    static float SprintSpeed(UFGCharacterMovementComponent *Movement)
+    {
+        TGuardValue<bool> Sprinting(Movement->mIsSprinting, true);
+        return Movement->GetMaxSpeed();
+    }
+    static FString Caps(const AFGConveyorBeltHologram *Belt) { return FString::Printf(TEXT("cap %.0f, is %.0f"), Belt->mMaxSplineLength, Belt->mSplineComponent->GetSplineLength()); }
+    static FString Caps(const AFGPipelineHologram *Pipe) { return FString::Printf(TEXT("cap %.0f, is %.0f"), Pipe->mMaxSplineLength, Pipe->mSplineComponent->GetSplineLength()); }
+    static FString Caps(const AFGRailroadTrackHologram *Rail) { return FString::Printf(TEXT("cap %.0f, is %.0f"), Rail->mMaxLength, Rail->mSplineComponent->GetSplineLength()); }
+    static float Zipline(const UFGCharacterMovementComponent *Movement) { return Movement->mZiplineSpeed; }
+    static float FlySprint(const UFGCharacterMovementComponent *Movement) { return Movement->mMaxFlySprintSpeed; }
+    static bool BurnsFuel(AFGChainsaw *Saw)
+    {
+        Saw->mEnergyStored = 0.f;
+        return Saw->ConsumeFuel(0.01f);
+    }
+    static float CutTime(const AFGChainsaw *Saw) { return Saw->mSawDownTreeTime; }
+    // Runs the game's own placement check on a straight run of this length.
+    template <class T> static bool TooLong(T *Hologram, float Metres, UClass *Reason)
+    {
+        const FVector Tangent(Metres * 100., 0., 0.);
+        Hologram->mSplineData = {FSplinePointData(FVector::ZeroVector, Tangent), FSplinePointData(Tangent, Tangent)};
+        Hologram->UpdateSplineComponent();
+        Hologram->mBuildStep = ESplineHologramBuildStep(2); // placing the end: rails are only checked then
+        Hologram->ResetConstructDisqualifiers();
+        Hologram->CheckValidPlacement();
+        return HasReason(Hologram, Reason);
+    }
+    static bool WireTooLong(AFGWireHologram *Wire, UFGCircuitConnectionComponent *From, UFGCircuitConnectionComponent *To)
+    {
+        Wire->SetConnection(0, From);
+        Wire->SetConnection(1, To);
+        Wire->ResetConstructDisqualifiers();
+        Wire->CheckLength();
+        return HasReason(Wire, UFGCDWireTooLong::StaticClass());
+    }
+    static bool HasReason(const AFGHologram *Hologram, UClass *Reason)
+    {
+        TArray<TSubclassOf<UFGConstructDisqualifier>> Reasons;
+        Hologram->GetConstructDisqualifiers(Reasons);
+        return Reasons.Contains(Reason);
+    }
     static void ForgetDamage(AFGCharacterPlayer *Player) { Player->mLastDamageTakenTime = -1000.f; }
     static void JustHurt(AFGCharacterPlayer *Player) { Player->mLastDamageTakenTime = Player->GetWorld()->GetTimeSeconds() - 0.1f; }
     static FString HealingCurve(const AFGCharacterPlayer *Player)
@@ -62,6 +136,67 @@ class FHypertweaksAccess
             Generator->OnExtractableResourceSet();
     }
     static void RaiseLift(AFGConveyorLiftHologram *Lift) { Lift->mMaximumHeight = FMath::Max(Lift->mMaximumHeight, CurrentSettings[LiftHeight] * 100.f); }
+
+    static void Raise(float &Cap, ESetting Metres) { Cap = FMath::Max(Cap, CurrentSettings[Metres] * 100.f); }
+
+    // Multiplies what is there, so whatever else changes a player's speeds (equipment, other mods) still counts.
+    static void ScaleSpeeds(AFGCharacterPlayer *Player)
+    {
+        static TMap<TWeakObjectPtr<UFGCharacterMovementComponent>, TMap<ESetting, float>> Scaled;
+        auto *Movement = Cast<UFGCharacterMovementComponent>(Player->GetCharacterMovement());
+        if (!Movement)
+            return;
+        for (auto It = Scaled.CreateIterator(); It; ++It)
+            if (!It.Key().IsValid())
+                It.RemoveCurrent();
+        TMap<ESetting, float> &Factors = Scaled.FindOrAdd(Movement);
+        auto Scale = [&](ESetting Setting, float Want, std::initializer_list<float *> Speeds) {
+            float &Have = Factors.FindOrAdd(Setting, 1.f);
+            if (Have == Want)
+                return;
+            for (float *Speed : Speeds)
+                *Speed *= Want / Have;
+            Have = Want;
+        };
+        Scale(MoveSpeed, CurrentSettings[MoveSpeed] / 100.f, {&Movement->MaxWalkSpeed, &Movement->mMaxSprintSpeed});
+        Scale(JumpHeight, FMath::Sqrt(CurrentSettings[JumpHeight] / 100.f), {&Movement->JumpZVelocity}); // height goes with the square of the speed
+        Scale(LadderSpeed, CurrentSettings[LadderSpeed] / 100.f, {&Movement->mClimbSpeed});
+        Scale(ZiplineSpeed, CurrentSettings[ZiplineSpeed] / 100.f, {&Movement->mZiplineSpeed, &Movement->mZiplineSprintSpeed});
+        Scale(FlySpeed, CurrentSettings[FlySpeed] / 100.f, {&Movement->MaxFlySpeed, &Movement->mMaxFlySprintSpeed, &Movement->mVerticalFlyingSpeed, &Movement->mVerticalFlyingSprintSpeed});
+    }
+
+    static void TuneHoverPack(AFGHoverPack *Pack)
+    {
+        const auto *Own = Pack->GetClass()->GetDefaultObject<AFGHoverPack>();
+        Pack->mHoverSpeed = Own->mHoverSpeed * CurrentSettings[FlySpeed] / 100.f;
+        Pack->mHoverAccelerationSpeed = Own->mHoverAccelerationSpeed * CurrentSettings[FlySpeed] / 100.f;
+    }
+
+    static void TuneChainsaw(AFGChainsaw *Saw)
+    {
+        const auto *Own = Saw->GetClass()->GetDefaultObject<AFGChainsaw>();
+        Saw->mCollateralPickupRadius = Own->mCollateralPickupRadius * CurrentSettings[SawRadius] / 100.f;
+        Saw->mSawDownTreeTime = FMath::Max(Own->mSawDownTreeTime * CurrentSettings[SawTime] / 100.f, 0.05f); // the game divides by it
+        Saw->mFuelClass = Own->mFuelClass;
+        const auto *Player = Cast<AFGCharacterPlayer>(Saw->GetInstigator());
+        const UFGInventoryComponent *Bag = Player ? Player->GetInventory() : nullptr;
+        if (CurrentSettings[SawFuel] == 0.f || !Bag || Bag->HasItems(Own->mFuelClass, 1))
+            return;
+        // The game burns one kind of item, whichever mFuelClass names: the weakest fuel carried, and never nuclear rods.
+        float Weakest = MAX_flt;
+        for (int32 Slot = 0; Slot < Bag->GetSizeLinear(); ++Slot)
+        {
+            const TSubclassOf<UFGItemDescriptor> Item = Bag->GetStackFromIndex(Slot).Item.GetItemClass();
+            if (!Item || Item->IsChildOf<UFGItemDescriptorNuclearFuel>() || UFGItemDescriptor::GetForm(Item) != EResourceForm::RF_SOLID)
+                continue;
+            const float Energy = UFGItemDescriptor::GetEnergyValue(Item);
+            if (Energy > 0.f && Energy < Weakest)
+            {
+                Weakest = Energy;
+                Saw->mFuelClass = Item;
+            }
+        }
+    }
 
     // The game's own healing, with the three settings in it.
     static void Heal(AFGCharacterPlayer *Player, float Seconds)
@@ -96,8 +231,21 @@ class FHypertweaksAccess
                 Scope.Override(Scope(Schematic) * CurrentSettings[HubTime] / 100.f);
         });
         SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGConveyorLiftHologram::BeginPlay, GetMutableDefault<AFGConveyorLiftHologram>(), [](AFGConveyorLiftHologram *Lift) { RaiseLift(Lift); });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGConveyorBeltHologram::BeginPlay, GetMutableDefault<AFGConveyorBeltHologram>(), [](AFGConveyorBeltHologram *Belt) { Raise(Belt->mMaxSplineLength, SplineLength); });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGPipelineHologram::BeginPlay, GetMutableDefault<AFGPipelineHologram>(), [](AFGPipelineHologram *Pipe) { Raise(Pipe->mMaxSplineLength, SplineLength); });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGRailroadTrackHologram::BeginPlay, GetMutableDefault<AFGRailroadTrackHologram>(), [](AFGRailroadTrackHologram *Rail) { Raise(Rail->mMaxLength, SplineLength); });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGWireHologram::BeginPlay, GetMutableDefault<AFGWireHologram>(), [](AFGWireHologram *Wire) {
+            Raise(Wire->mMaxLength, WireLength);
+            Raise(Wire->mMaxPowerTowerLength, WireLength);
+        });
+        SUBSCRIBE_METHOD_VIRTUAL(UFGBuildGunStateDismantle::OnBuildGunModeChanged_Implementation, GetMutableDefault<UFGBuildGunStateDismantle>(),
+                                 [](auto &, UFGBuildGunStateDismantle *, TSubclassOf<UFGBuildGunModeDescriptor>) { ApplyDismantleLimit(); });
+        // Every machine with the chainsaw in hand: the player's own times the cut, the host clears the plants.
+        SUBSCRIBE_METHOD_VIRTUAL(AFGChainsaw::Tick, GetMutableDefault<AFGChainsaw>(), [](auto &, AFGChainsaw *Saw, float) { TuneChainsaw(Saw); });
+        SUBSCRIBE_METHOD_VIRTUAL(AFGHoverPack::Tick, GetMutableDefault<AFGHoverPack>(), [](auto &, AFGHoverPack *Pack, float) { TuneHoverPack(Pack); });
         // Someone joined, respawned or was loaded with the save.
         SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGCharacterPlayer::BeginPlay, GetMutableDefault<AFGCharacterPlayer>(), [](AFGCharacterPlayer *Player) {
+            ScaleSpeeds(Player);
             if (Player->HasAuthority())
                 for (TActorIterator<AHypertweaksSubsystem> It(Player->GetWorld()); It; ++It)
                     It->FitSlots(Player);
@@ -174,13 +322,15 @@ USMLSessionSetting *MakeSetting(UObject *Outer, int32 Index, const FText &Name, 
     Setting->ApplyType = UFGUserSettingApplyType::StaticClass();
     Setting->DisplayName = Name;
     Setting->ToolTip = Tip;
-    if (Index == NodePurity)
+    if (Index == NodePurity || Index == SawFuel)
     {
         auto *Selector = NewObject<UFGUserSetting_IntSelector>(Setting);
-        const FText Names[] = {NSLOCTEXT("Hypertweaks", "PurityMap", "As on the map"), NSLOCTEXT("Hypertweaks", "PurityImpure", "All impure"),
-                               NSLOCTEXT("Hypertweaks", "PurityNormal", "All normal"), NSLOCTEXT("Hypertweaks", "PurityPure", "All pure")};
+        TArray<FText> Names = {NSLOCTEXT("Hypertweaks", "Off", "Off"), NSLOCTEXT("Hypertweaks", "On", "On")};
+        if (Index == NodePurity)
+            Names = {NSLOCTEXT("Hypertweaks", "PurityMap", "As on the map"), NSLOCTEXT("Hypertweaks", "PurityImpure", "All impure"),
+                     NSLOCTEXT("Hypertweaks", "PurityNormal", "All normal"), NSLOCTEXT("Hypertweaks", "PurityPure", "All pure")};
         Selector->IntegerSelectionValues.Reset(); // a new one comes with the game's graphics quality choices
-        for (int32 Value = 0; Value < UE_ARRAY_COUNT(Names); ++Value)
+        for (int32 Value = 0; Value < Names.Num(); ++Value)
         {
             FIntegerSelection &Choice = Selector->IntegerSelectionValues.AddDefaulted_GetRef();
             Choice.Name = Names[Value];
@@ -236,6 +386,33 @@ void UHypertweaksGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phas
                                         NSLOCTEXT("Hypertweaks", "PurityTip",
                                                   "Gives every resource node, well and geyser the same purity, in saves you have already started too. Nodes whose purity "
                                                   "the game's own node settings changed when the save was created keep it.")));
+        SessionSettings.Add(MakeSetting(this, SplineLength, NSLOCTEXT("Hypertweaks", "SplineName", "Longest belt, pipe and rail (m)"),
+                                        NSLOCTEXT("Hypertweaks", "SplineTip",
+                                                  "How long a single conveyor belt, pipe, hypertube or railway track can be built. Anything below the game's own limits (56 m for belts and pipes, 100 m for hypertubes and rails) changes nothing. What is already built stays if you lower it.")));
+        SessionSettings.Add(MakeSetting(this, WireLength, NSLOCTEXT("Hypertweaks", "WireName", "Longest power line (m)"),
+                                        NSLOCTEXT("Hypertweaks", "WireTip",
+                                                  "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it.")));
+        SessionSettings.Add(MakeSetting(this, DismantleLimit, NSLOCTEXT("Hypertweaks", "DismantleName", "Mass dismantle limit"),
+                                        NSLOCTEXT("Hypertweaks", "DismantleTip",
+                                                  "How many things you can select to dismantle at once. Anything below the game's own limit of 50 changes nothing. Applies the next time you switch to dismantling.")));
+        SessionSettings.Add(MakeSetting(this, MoveSpeed, NSLOCTEXT("Hypertweaks", "SpeedName", "Movement speed (%)"),
+                                        NSLOCTEXT("Hypertweaks", "SpeedTip", "How fast players walk and sprint. 100 is the game's own speed.")));
+        SessionSettings.Add(MakeSetting(this, JumpHeight, NSLOCTEXT("Hypertweaks", "JumpName", "Jump height (%)"),
+                                        NSLOCTEXT("Hypertweaks", "JumpTip", "How high players jump. 100 is the game's own height.")));
+        SessionSettings.Add(MakeSetting(this, LadderSpeed, NSLOCTEXT("Hypertweaks", "LadderName", "Ladder speed (%)"),
+                                        NSLOCTEXT("Hypertweaks", "LadderTip", "How fast players climb ladders. 100 is the game's own speed.")));
+        SessionSettings.Add(MakeSetting(this, ZiplineSpeed, NSLOCTEXT("Hypertweaks", "ZiplineName", "Zipline speed (%)"),
+                                        NSLOCTEXT("Hypertweaks", "ZiplineTip", "How fast players ride ziplines. 100 is the game's own speed.")));
+        SessionSettings.Add(MakeSetting(this, FlySpeed, NSLOCTEXT("Hypertweaks", "FlyName", "Flying speed (%)"),
+                                        NSLOCTEXT("Hypertweaks", "FlyTip", "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change.")));
+        SessionSettings.Add(MakeSetting(this, SawRadius, NSLOCTEXT("Hypertweaks", "SawRadiusName", "Chainsaw clearing radius (%)"),
+                                        NSLOCTEXT("Hypertweaks", "SawRadiusTip",
+                                                  "How far around a tree the chainsaw also clears plants. 100 is the game's own radius.")));
+        SessionSettings.Add(MakeSetting(this, SawTime, NSLOCTEXT("Hypertweaks", "SawTimeName", "Chainsaw cutting time (%)"),
+                                        NSLOCTEXT("Hypertweaks", "SawTimeTip",
+                                                  "How long the chainsaw takes to cut down a tree. 100 is the game's own time, 0 is almost instant.")));
+        SessionSettings.Add(MakeSetting(this, SawFuel, NSLOCTEXT("Hypertweaks", "SawFuelName", "Chainsaw burns any fuel"),
+                                        NSLOCTEXT("Hypertweaks", "SawFuelTip", "When you run out of the chainsaw's own fuel it burns any other solid or packaged fuel you carry, the weakest first. It never takes nuclear fuel rods.")));
     }
     Super::DispatchLifecycleEvent(Phase);
     if (Phase != ELifecyclePhase::INITIALIZATION)
@@ -327,6 +504,7 @@ void AHypertweaksSubsystem::Apply()
     if (HasAuthority())
         ApplySlots();
     ApplyPurity();
+    ApplySpeeds();
     FString Values;
     for (int32 Index = 0; Index < SettingCount; ++Index)
         Values += FString::Printf(TEXT(" %s=%.0f"), SettingInfo[Index].Key + 12, CurrentSettings[Index]); // after "Hypertweaks."
@@ -360,6 +538,13 @@ void AHypertweaksSubsystem::ApplySlots()
 }
 
 void AHypertweaksSubsystem::OnSlotsUnlocked(int32) { ApplySlots(); }
+
+// Every machine does this for itself, as each moves its own player and the host checks it.
+void AHypertweaksSubsystem::ApplySpeeds()
+{
+    for (TActorIterator<AFGCharacterPlayer> It(GetWorld()); It; ++It)
+        FHypertweaksAccess::ScaleSpeeds(*It);
+}
 
 // Sets the purity the map gave each node, which the game neither saves nor replicates, so the save stays vanilla and
 // every machine does this for itself.

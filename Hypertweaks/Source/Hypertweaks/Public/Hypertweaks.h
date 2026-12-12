@@ -53,6 +53,7 @@ class HYPERTWEAKS_API AHypertweaksSubsystem : public AModSubsystem, public IFGSa
     void Apply();
     void ApplySlots();
     void ApplyPurity();
+    void ApplySpeeds();
     void OnSetting(FString Id, FVariant Value);
     UFUNCTION()
     void OnSlotsUnlocked(int32 NewTotal);
