@@ -5,7 +5,7 @@ Bigger inventory and stacks, longer belts and power lines, faster crafting and m
 
 **Quality of life tweaks in one mod, all off until you change one.**
 
-A bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM and craft bench, taller conveyor lifts, longer belts, pipes, rails and power lines, belts without poles, longer days, faster movement, higher jumps, bigger mass dismantles, a stronger chainsaw and resource node purity. Each has its own setting, kept in each save.
+A bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM and craft bench, taller conveyor lifts, longer belts, pipes, rails and power lines, belts and pipes without supports, longer days, faster movement, higher jumps, bigger mass dismantles, a stronger chainsaw and resource node purity. Each has its own setting, kept in each save.
 
 ## Quick start
 
@@ -30,7 +30,8 @@ A bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM 
 | Day length (%) | 10 to 1,000 | 100 | How long daytime lasts. |
 | Night length (%) | 0 to 1,000 | 100 | How long the night lasts. 0 passes in about 3 seconds. |
 | Longest belt, pipe and rail (m) | 0 to 500 | 0 | How long one conveyor belt, pipe, hypertube or railway track can be. Below the game's own limits (56 m for belts and pipes, 100 m for hypertubes and rails) it changes nothing. |
-| Belts without poles | off or on | off | Placing a belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. You still see them while placing it, and you can still build them on their own. |
+| Belts without poles | off or on | off | Placing a belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. You can still build them on their own. |
+| Pipes without supports | off or on | off | Placing a pipe or hypertube doesn't build or charge for the supports and wall mounts at its ends. You can still build them on their own. |
 | Longest power line (m) | 0 to 1,000 | 0 | How long one power line can be, between power towers too. Below the game's own limits it changes nothing. |
 | Power lines per connection | 0 to 100 | 0 | How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. |
 | Mass dismantle limit | 0 to 1,000 | 0 | How many things you can select to dismantle at once. Below the game's own limit (50) it changes nothing. |
@@ -47,7 +48,7 @@ Settings apply straight away, except:
 
 - **Stack size:** save and load afterwards, so machines and items already on belts pick it up.
 - **HUB pod return time and MAM research time:** apply from the next launch or research you start.
-- **Lengths and mass dismantle:** apply the next time you pick that building or switch to dismantling.
+- **Lengths, belts without poles, pipes without supports and mass dismantle:** apply the next time you pick that building or switch to dismantling.
 
 **Nothing is deleted when you turn a setting down.** Extra slots stay up to your last full one, overfull stacks stay until you use them up, and anything already built stays.
 

@@ -66,6 +66,28 @@ struct FHypertweaksSelfTest
               FString::Printf(TEXT("%s too long? %.0f m %d, %.0f m %d; set to 10 m: %.0f m %d; set just above: %d, just below: %d"), Name, Short, Results[0], Long,
                               Results[1], Short, Results[2], Results[3], Results[4]));
     }
+    template <class T> static void Supports(AHypertweaksSubsystem *Mod, const TCHAR *Name, const TCHAR *Pole, ESetting Setting, ESetting Other)
+    {
+        auto Load = [](const TCHAR *Recipe) { return LoadClass<UFGRecipe>(nullptr, *FString::Printf(TEXT("/Game/FactoryGame/Recipes/Buildings/%s.%s_C"), Recipe, Recipe)); };
+        UClass *Recipe = Load(Name), *PoleRecipe = Load(Pole);
+        Check(Recipe && PoleRecipe, FString::Printf(TEXT("found %s and %s"), Name, Pole));
+        if (!Recipe || !PoleRecipe)
+            return;
+        AFGRecipeManager::Get(Mod->GetWorld())->AddAvailableRecipe(PoleRecipe);
+        auto Build = [&](float Value, float OtherValue) {
+            CurrentSettings[Setting] = Value;
+            CurrentSettings[Other] = OtherValue;
+            auto *Hologram = Cast<T>(AFGHologram::SpawnHologramFromRecipe(Recipe, Mod, FVector(0., 0., 50000.)));
+            const FIntPoint Result = Hologram ? FHypertweaksAccess::BuildOnPoles(Hologram) : FIntPoint(-3, 0);
+            if (Hologram)
+                Hologram->Destroy();
+            CurrentSettings[Setting] = CurrentSettings[Other] = 0.f;
+            return Result;
+        };
+        const FIntPoint With = Build(0.f, 1.f), Without = Build(1.f, 0.f);
+        Check(With.X == 2 && Without.X == 0 && Without.Y > 0 && Without.Y < With.Y,
+              FString::Printf(TEXT("%s builds %d supports and costs %d items; without them %d and %d"), Name, With.X, With.Y, Without.X, Without.Y));
+    }
     static float Heal(AFGCharacterPlayer *Player, float Seconds)
     {
         const float Before = Player->GetHealthComponent()->GetCurrentHealth();
@@ -438,26 +460,10 @@ struct FHypertweaksSelfTest
         if (BenchActor)
             BenchActor->Destroy();
 
-        // Belts without poles
-        UClass *BeltRecipe = LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorBeltMk1.Recipe_ConveyorBeltMk1_C"));
-        UClass *PoleRecipe = LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorPole.Recipe_ConveyorPole_C"));
-        Check(BeltRecipe && PoleRecipe, TEXT("found the belt and its pole"));
-        if (BeltRecipe && PoleRecipe)
-        {
-            AFGRecipeManager::Get(World)->AddAvailableRecipe(PoleRecipe);
-            auto Build = [&](float Setting) {
-                CurrentSettings[NoPoles] = Setting;
-                auto *Belt = Cast<AFGConveyorBeltHologram>(AFGHologram::SpawnHologramFromRecipe(BeltRecipe, Mod, FVector(0., 0., 50000.)));
-                const FIntPoint Result = Belt ? FHypertweaksAccess::BuildBelt(Belt) : FIntPoint(-3, 0);
-                if (Belt)
-                    Belt->Destroy();
-                CurrentSettings[NoPoles] = 0.f;
-                return Result;
-            };
-            const FIntPoint With = Build(0.f), Without = Build(1.f);
-            Check(With.X == 2 && Without.X == 0 && Without.Y > 0 && Without.Y < With.Y,
-                  FString::Printf(TEXT("a belt builds %d poles and costs %d items; without poles %d and %d"), With.X, With.Y, Without.X, Without.Y));
-        }
+        // Belts and pipes without poles and supports, each with its own setting
+        Supports<AFGConveyorBeltHologram>(Mod, TEXT("Recipe_ConveyorBeltMk1"), TEXT("Recipe_ConveyorPole"), NoPoles, NoPipeSupports);
+        Supports<AFGPipelineHologram>(Mod, TEXT("Recipe_Pipeline"), TEXT("Recipe_PipeSupport"), NoPipeSupports, NoPoles);
+        Supports<AFGPipelineHologram>(Mod, TEXT("Recipe_PipeHyper"), TEXT("Recipe_PipeHyperSupport"), NoPipeSupports, NoPoles);
 
         // Lifts
         UClass *Lift = LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Buildings/Recipe_ConveyorLiftMk1.Recipe_ConveyorLiftMk1_C"));

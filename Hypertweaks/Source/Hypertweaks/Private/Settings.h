@@ -20,6 +20,7 @@ enum ESetting : int32
     NightLength,     // % of the game's
     SplineLength,    // longest belt, pipe and rail in metres, if above the game's own cap
     NoPoles,         // 1: placing a belt builds no poles or mounts with it
+    NoPipeSupports,  // 1: nor does placing a pipe or hypertube build supports
     WireLength,      // longest power line in metres, if above the game's own cap
     PowerLinks,      // most power lines on one connection, if above the game's own
     DismantleLimit,  // most things one mass dismantle takes, if above the game's own limit
@@ -56,6 +57,7 @@ constexpr FSettingInfo SettingInfo[SettingCount] = {
     {TEXT("Hypertweaks.NightLength"), 100.f, 0.f, 1000.f},
     {TEXT("Hypertweaks.SplineLength"), 0.f, 0.f, 500.f},
     {TEXT("Hypertweaks.NoPoles"), 0.f, 0.f, 1.f},
+    {TEXT("Hypertweaks.NoPipeSupports"), 0.f, 0.f, 1.f},
     {TEXT("Hypertweaks.WireLength"), 0.f, 0.f, 1000.f},
     {TEXT("Hypertweaks.PowerLinks"), 0.f, 0.f, 100.f},
     {TEXT("Hypertweaks.DismantleLimit"), 0.f, 0.f, 1000.f}, // sent to the host in one message, which holds 2048 at most

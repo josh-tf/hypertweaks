@@ -1,8 +1,8 @@
 {
   "FileVersion": 3,
   "Version": 0,
-  "VersionName": "0.3.0",
-  "SemVersion": "0.3.0",
+  "VersionName": "0.3.1",
+  "SemVersion": "0.3.1",
   "FriendlyName": "Hypertweaks",
   "Description": "Quality of life tweaks in one mod, each with its own per-save setting and all off by default.",
   "CreatedBy": "josh-tf",

@@ -39,13 +39,13 @@
 #if HYPERTWEAKS_SELFTEST
 #include "Components/SplineComponent.h"
 #include "FGConstructDisqualifier.h"
-#include "Hologram/FGConveyorPoleHologram.h"
+#include "Hologram/FGPoleHologram.h"
 #endif
 
 DEFINE_LOG_CATEGORY(LogHypertweaks);
 IMPLEMENT_MODULE(FDefaultGameModuleImpl, Hypertweaks)
 
-float CurrentSettings[SettingCount] = {0.f, 1.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 0.f, 100.f, 100.f, 0.f, 0.f, 0.f, 0.f, 0.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f};
+float CurrentSettings[SettingCount] = {0.f, 1.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 0.f, 100.f, 100.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f};
 
 // The dismantle tool reads its limit from its mode's class when it switches to that mode.
 static void ApplyDismantleLimit()
@@ -113,17 +113,31 @@ class FHypertweaksAccess
         Hologram->GetConstructDisqualifiers(Reasons);
         return Reasons.Contains(Reason);
     }
-    // Builds a 10 m belt standing on both its poles. Returns what was built beside the belt, and how many kinds of item it cost.
-    static FIntPoint BuildBelt(AFGConveyorBeltHologram *Belt)
+    // Builds a 10 m belt or pipe standing on both its poles. Returns what was built beside it, and how many items it cost.
+    template <class T> static FIntPoint BuildOnPoles(T *Belt)
     {
         const FVector Tangent(1000., 0., 0.);
         Belt->mSplineData = {FSplinePointData(FVector::ZeroVector, Tangent), FSplinePointData(Tangent, Tangent)};
         Belt->UpdateSplineComponent();
         int32 Poles = 0;
+        bool bRight = true, bShown = true;
         for (AFGHologram *Child : Belt->GetHologramChildren())
-            if (Child->IsA<AFGConveyorPoleHologram>())
+            if (Child->IsA<AFGPoleHologram>())
             {
-                Child->mIsDisabled = false;
+                Child->SetDisabled(false); // what the game does when the belt's end is over open ground
+                Child->SetActorHiddenInGame(false); // the line above hides it with its owner, here our hidden subsystem
+                bShown &= !Child->IsHidden(); // a hidden pole refuses to build
+                int32 Seen = 0;
+                FString Names;
+                TInlineComponentArray<UPrimitiveComponent *> Parts(Child);
+                for (const UPrimitiveComponent *Part : Parts)
+                    if (Part->IsVisible() && !Part->bHiddenInGame)
+                    {
+                        ++Seen;
+                        Names += FString::Printf(TEXT(" %s (%s on %s)"), *Part->GetName(), *Part->GetClass()->GetName(), *GetNameSafe(Part->GetAttachParent()));
+                    }
+                UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST %s preview: %d of %d parts seen, actor hidden %d:%s"), *Child->GetName(), Seen, Parts.Num(), Child->IsHidden(), *Names);
+                bRight &= (Seen == 0) == LeavesOutSupports(Belt);
                 ++Poles;
             }
         int32 Cost = 0;
@@ -133,12 +147,14 @@ class FHypertweaksAccess
         AActor *Made = Belt->Construct(Built, FNetConstructionID());
         const int32 Beside = Made ? Built.Num() : -1;
         for (AFGHologram *Child : Belt->GetHologramChildren())
-            Poles -= Child->IsA<AFGConveyorPoleHologram>() && !Child->mIsDisabled;
+            Poles -= Child->IsA<AFGPoleHologram>() && !Child->mIsDisabled;
         for (AActor *Actor : Built)
             if (Actor)
                 Actor->Destroy();
         if (Made)
             Made->Destroy();
+        if (!bRight || !bShown)
+            return FIntPoint(-4, Cost); // the wrong preview
         return FIntPoint(Poles == 0 ? Beside : -2, Cost); // -2: a pole was left switched off
     }
     static void ForgetDamage(AFGCharacterPlayer *Player) { Player->mLastDamageTakenTime = -1000.f; }
@@ -160,14 +176,19 @@ class FHypertweaksAccess
         Time->mNightLengthMinutes = FMath::Max(Own->mNightLengthMinutes * CurrentSettings[NightLength] / 100.f, 0.05f); // the game divides by it
     }
 
-    // The poles and mounts a belt brings along, switched off while the game prices or builds it, so it neither charges
-    // for them nor builds them. Only for that long: the belt rests on them while you place it.
-    struct FWithoutPoles
+    // Whether this is a belt, pipe or hypertube whose poles, supports and mounts (its child holograms) the settings leave out.
+    static bool LeavesOutSupports(const AFGHologram *Hologram)
+    {
+        return (CurrentSettings[NoPoles] != 0.f && Hologram->IsA<AFGConveyorBeltHologram>()) || (CurrentSettings[NoPipeSupports] != 0.f && Hologram->IsA<AFGPipelineHologram>());
+    }
+    // Switches them off while the game prices or builds it, so it neither charges for them nor builds them. Only for that
+    // long: the belt or pipe rests on them while you place it.
+    struct FWithoutSupports
     {
         TArray<AFGHologram *> Poles;
-        FWithoutPoles(const AFGHologram *Hologram)
+        FWithoutSupports(const AFGHologram *Hologram)
         {
-            if (CurrentSettings[NoPoles] != 0.f && Hologram->IsA<AFGConveyorBeltHologram>())
+            if (LeavesOutSupports(Hologram))
                 for (AFGHologram *Pole : Hologram->GetHologramChildren())
                     if (Pole && !Pole->mIsDisabled)
                     {
@@ -175,7 +196,7 @@ class FHypertweaksAccess
                         Poles.Add(Pole);
                     }
         }
-        ~FWithoutPoles()
+        ~FWithoutSupports()
         {
             for (AFGHologram *Pole : Poles)
                 Pole->mIsDisabled = false;
@@ -186,7 +207,7 @@ class FHypertweaksAccess
     static inline TArray<FItemAmount> (*OwnCost)(const AFGHologram *, bool) = nullptr;
     static TArray<FItemAmount> Cost(const AFGHologram *Hologram, bool bChildren)
     {
-        const FWithoutPoles Without(Hologram);
+        const FWithoutSupports Without(Hologram);
         return OwnCost(Hologram, bChildren);
     }
 #endif
@@ -318,12 +339,23 @@ class FHypertweaksAccess
                                                          reinterpret_cast<void *>(&Cost), reinterpret_cast<void **>(&OwnCost));
 #else
         SUBSCRIBE_METHOD_VIRTUAL(AFGHologram::GetCost, GetMutableDefault<AFGConveyorBeltHologram>(), [](auto &Scope, const AFGHologram *Hologram, bool bChildren) {
-            const FWithoutPoles Without(Hologram);
+            const FWithoutSupports Without(Hologram);
             Scope(Hologram, bChildren);
         });
 #endif
+        // Nor does it show them while you place it. Only their parts are hidden: the game takes a hidden pole for
+        // one aimed at nothing, and refuses to build.
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGHologram::SetActorHiddenInGame, GetMutableDefault<AFGConveyorBeltHologram>(), [](AFGHologram *Hologram, bool) {
+            const AFGHologram *Parent = Hologram->GetParentHologram();
+            if (!Parent || !LeavesOutSupports(Parent))
+                return;
+            // One by one: not all hang off the root. Never back: some are always hidden, and each pick of a belt makes new ones.
+            TInlineComponentArray<UPrimitiveComponent *> Parts(Hologram);
+            for (UPrimitiveComponent *Part : Parts)
+                Part->SetHiddenInGame(true);
+        });
         SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableHologram::Construct, GetMutableDefault<AFGConveyorBeltHologram>(), [](auto &Scope, AFGBuildableHologram *Hologram, TArray<AActor *> &Children, FNetConstructionID Id) {
-            const FWithoutPoles Without(Hologram);
+            const FWithoutSupports Without(Hologram);
             Scope(Hologram, Children, Id);
         });
         SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGConveyorLiftHologram::BeginPlay, GetMutableDefault<AFGConveyorLiftHologram>(), [](AFGConveyorLiftHologram *Lift) { RaiseLift(Lift); });
@@ -418,7 +450,7 @@ USMLSessionSetting *MakeSetting(UObject *Outer, int32 Index, const FText &Name, 
     Setting->ApplyType = UFGUserSettingApplyType::StaticClass();
     Setting->DisplayName = Name;
     Setting->ToolTip = Tip;
-    if (Index == NodePurity || Index == SawFuel || Index == NoPoles)
+    if (Index == NodePurity || Index == SawFuel || Index == NoPoles || Index == NoPipeSupports)
     {
         auto *Selector = NewObject<UFGUserSetting_IntSelector>(Setting);
         TArray<FText> Names = {NSLOCTEXT("Hypertweaks", "Off", "Off"), NSLOCTEXT("Hypertweaks", "On", "On")};
@@ -496,7 +528,10 @@ void UHypertweaksGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phas
                                                   "How long a single conveyor belt, pipe, hypertube or railway track can be built. Anything below the game's own limits (56 m for belts and pipes, 100 m for hypertubes and rails) changes nothing. What is already built stays if you lower it.")));
         SessionSettings.Add(MakeSetting(this, NoPoles, NSLOCTEXT("Hypertweaks", "PolesName", "Belts without poles"),
                                         NSLOCTEXT("Hypertweaks", "PolesTip",
-                                                  "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. You still see them while placing it. Poles already built stay, and you can still build them on their own.")));
+                                                  "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. Poles already built stay, and you can still build them on their own.")));
+        SessionSettings.Add(MakeSetting(this, NoPipeSupports, NSLOCTEXT("Hypertweaks", "SupportsName", "Pipes without supports"),
+                                        NSLOCTEXT("Hypertweaks", "SupportsTip",
+                                                  "Placing a pipe or hypertube doesn't build or charge for the supports and wall mounts at its ends. Supports already built stay, and you can still build them on their own.")));
         SessionSettings.Add(MakeSetting(this, WireLength, NSLOCTEXT("Hypertweaks", "WireName", "Longest power line (m)"),
                                         NSLOCTEXT("Hypertweaks", "WireTip",
                                                   "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it.")));
