@@ -16,7 +16,7 @@ Each one is in pause menu > **Session Settings** > **Hypertweaks**. Nothing is d
 
 ## Install
 
-Install it with Satisfactory Mod Manager once it is on ficsit.app.
+Use [Satisfactory Mod Manager](https://smm.ficsit.app/) and search for Hypertweaks.
 
 Or download the zip for your platform (`Hypertweaks-0.3.1-Windows.zip`, `-WindowsServer.zip` or `-LinuxServer.zip`) and extract it into `FactoryGame/Mods/Hypertweaks`. `Hypertweaks-0.3.1.zip` holds all three and is the one mod managers use.
 
