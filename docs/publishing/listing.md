@@ -5,7 +5,7 @@ Bigger inventory and stacks, longer belts and power lines, faster crafting and m
 
 **Quality of life tweaks in one mod, all off until you change one.**
 
-A bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM and craft bench, taller conveyor lifts, longer belts, pipes, rails and power lines, belts and pipes without supports, longer days, faster movement, higher jumps, bigger mass dismantles, a stronger chainsaw and resource node purity. Each has its own setting, kept in each save.
+27 settings for your inventory, health, building, movement and more. Use one or use them all: each is kept in the save, and the host's settings apply to everyone.
 
 ## Quick start
 
@@ -14,35 +14,73 @@ A bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM 
 
 ## Settings
 
-| Setting | Range | Off | What it does |
-| --- | --- | --- | --- |
-| Extra inventory slots | 0 to 300 | 0 | Added to the slots you have unlocked, for every player. |
-| Stack size multiplier | 1 to 100 | 1 | More of each item per slot, everywhere: inventories, containers, machines and vehicles. Fluids and one-per-slot items such as equipment don't change. |
-| Fall damage (%) | 0 to 100 | 100 | Damage you take from falling. 0 is none. |
-| Health regeneration speed (%) | 100 to 2,000 | 100 | How fast you heal by yourself. |
-| Healing slowdown (%) | 0 to 100 | 100 | The game heals you slower the healthier you are. 0 keeps its fastest rate all the way to full. |
-| Healing wait after damage (%) | 0 to 100 | 100 | How long healing pauses after you take damage. 0 is no wait. |
-| HUB pod return time (%) | 0 to 100 | 100 | How long the freight pod is away after a milestone. 0 is straight back. |
-| MAM research time (%) | 0 to 100 | 100 | How long research takes, hard drives included. 0 is instant. |
-| Hand crafting speed (%) | 100 to 2,000 | 100 | How fast you craft at the Craft Bench and Equipment Workshop. Recipes cost the same. |
-| Highest conveyor lift (m) | 0 to 1,000 | 0 | How tall one lift can be. Below the game's own limit (about 48 m) it changes nothing. |
-| Resource node purity | as on the map, all impure, all normal or all pure | as on the map | Every resource node, well and geyser, in saves you have already started too. |
-| Day length (%) | 10 to 1,000 | 100 | How long daytime lasts. |
-| Night length (%) | 0 to 1,000 | 100 | How long the night lasts. 0 passes in about 3 seconds. |
-| Longest belt, pipe and rail (m) | 0 to 500 | 0 | How long one conveyor belt, pipe, hypertube or railway track can be. Below the game's own limits (56 m for belts and pipes, 100 m for hypertubes and rails) it changes nothing. |
-| Belts without poles | off or on | off | Placing a belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. You can still build them on their own. |
-| Pipes without supports | off or on | off | Placing a pipe or hypertube doesn't build or charge for the supports and wall mounts at its ends. You can still build them on their own. |
-| Longest power line (m) | 0 to 1,000 | 0 | How long one power line can be, between power towers too. Below the game's own limits it changes nothing. |
-| Power lines per connection | 0 to 100 | 0 | How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. |
-| Mass dismantle limit | 0 to 1,000 | 0 | How many things you can select to dismantle at once. Below the game's own limit (50) it changes nothing. |
-| Movement speed (%) | 100 to 500 | 100 | Walking and sprinting. Blade Runners still add their own boost. |
-| Jump height (%) | 100 to 500 | 100 | How high you jump. Landing back on level ground doesn't hurt, even at 500. |
-| Ladder speed (%) | 100 to 500 | 100 | How fast you climb ladders. |
-| Zipline speed (%) | 100 to 500 | 100 | How fast you ride ziplines. |
-| Flying speed (%) | 100 to 500 | 100 | Hoverpacks and the game's flight mode. Jetpacks don't change. |
-| Chainsaw clearing radius (%) | 100 to 1,000 | 100 | How far around a tree the chainsaw also clears plants. |
-| Chainsaw cutting time (%) | 0 to 100 | 100 | How long a tree takes to cut down. 0 is almost instant. |
-| Chainsaw burns any fuel | off or on | off | When its own fuel runs out, the chainsaw burns any other solid or packaged fuel you carry, the weakest first. Never nuclear fuel rods. |
+Until you change it, a percentage is 100 and everything else is 0, 1 or off, which is the game as it comes.
+
+### Inventory
+
+| Setting | Range | What it does |
+| --- | --- | --- |
+| **Extra inventory slots** | 0 to 300 | Added to the slots you have unlocked, for every player. |
+| **Stack size multiplier** | 1 to 100 | Bigger stacks everywhere, machines and vehicles included. Not fluids or equipment. |
+
+### Health
+
+| Setting | Range | What it does |
+| --- | --- | --- |
+| **Fall damage** | 0 to 100% | 0 is none. |
+| **Health regeneration speed** | 100 to 2,000% | How fast you heal by yourself. |
+| **Healing slowdown** | 0 to 100% | The game heals you slower as you near full health. 0 keeps the fastest rate. |
+| **Healing wait after damage** | 0 to 100% | 0 is no wait. |
+
+### Progress
+
+| Setting | Range | What it does |
+| --- | --- | --- |
+| **HUB pod return time** | 0 to 100% | 0 brings the pod straight back after a milestone. |
+| **MAM research time** | 0 to 100% | 0 is instant, hard drives included. |
+| **Hand crafting speed** | 100 to 2,000% | At the Craft Bench and Equipment Workshop. Costs don't change. |
+
+### Building
+
+| Setting | Range | What it does |
+| --- | --- | --- |
+| **Highest conveyor lift** | 0 to 1,000 m | The game stops at about 48 m. |
+| **Longest belt, pipe and rail** | 0 to 500 m | The game stops at 56 m for belts and pipes, 100 m for hypertubes and rails. |
+| **Belts without poles** | off or on | Poles and mounts aren't built or charged for. |
+| **Pipes without supports** | off or on | The same for pipes and hypertubes. |
+| **Longest power line** | 0 to 1,000 m | Between power towers too. |
+| **Power lines per connection** | 0 to 100 | On power poles, machines and every other power connection. |
+| **Mass dismantle limit** | 0 to 1,000 | The game stops at 50. |
+
+These lengths and limits only ever raise the game's own; a lower number changes nothing.
+
+### Movement
+
+| Setting | Range | What it does |
+| --- | --- | --- |
+| **Movement speed** | 100 to 500% | Walking and sprinting. Blade Runners still add their boost. |
+| **Jump height** | 100 to 500% | Landing back on level ground doesn't hurt, even at 500. |
+| **Ladder speed** | 100 to 500% | |
+| **Zipline speed** | 100 to 500% | |
+| **Flying speed** | 100 to 500% | Hoverpacks and the game's flight mode, not jetpacks. |
+
+### World
+
+| Setting | Range | What it does |
+| --- | --- | --- |
+| **Resource node purity** | as on the map, all impure, all normal or all pure | Every node, well and geyser, in saves you have already started too. |
+| **Day length** | 10 to 1,000% | |
+| **Night length** | 0 to 1,000% | 0 passes in about 3 seconds. |
+
+### Chainsaw
+
+| Setting | Range | What it does |
+| --- | --- | --- |
+| **Clearing radius** | 100 to 1,000% | How far around a tree it also clears plants. |
+| **Cutting time** | 0 to 100% | 0 is almost instant. |
+| **Burns any fuel** | off or on | When its own fuel runs out, it burns any other solid or packaged fuel you carry, weakest first. Never nuclear fuel rods. |
+
+## Good to know
 
 Settings apply straight away, except:
 
@@ -68,9 +106,9 @@ Got an idea for a mod? Email me at `satisfactory (at) josh.tf` and I'll look int
 
 ## See also
 
-- **[Hyperbelt](https://ficsit.app/mod/Hyperbelt)**: six tiers of conveyor belt and lift, up to 240,000 items a minute.
-- **[Hyperpipes](https://ficsit.app/mod/Hyperpipes)**: six tiers of pipe, up to 60,000 m³ of fluid a minute.
-- **[Teleport Logistics](https://ficsit.app/mod/TeleportLogistics)**: send items and fluids between distant factories over named routes, and travel between your outposts.
+- **[Hyperbelt](https://ficsit.app/mod/Hyperbelt)**: six tiers of belt and lift plus the Flux, up to 240,000 items a minute.
+- **[Hyperpipes](https://ficsit.app/mod/Hyperpipes)**: six tiers of pipe plus the Flux, up to 60,000 m³ of fluid a minute.
+- **[Teleport Logistics](https://ficsit.app/mod/TeleportLogistics)**: send items and fluids between distant factories, and travel between your outposts.
 
 ## Credits
 
