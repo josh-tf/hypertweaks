@@ -1,23 +1,17 @@
-# Hypertweaks 0.3.1
+# Hypertweaks 0.4.0
 
-The first public release: 27 quality of life settings in one mod, all off until you change one. Beta: keep a backup of your saves.
+Hypertweaks now speaks 12 more languages. Beta: keep a backup of your saves.
 
-## What's in it
+## New
 
-- **Inventory:** extra slots and bigger stacks.
-- **Health:** fall damage, healing speed, and how much healing slows down or waits after damage.
-- **Progress:** HUB pod return time, MAM research time and hand crafting speed.
-- **Building:** taller conveyor lifts, longer belts, pipes, hypertubes, rails and power lines, belts without poles, pipes without supports, more power lines per connection, and a bigger mass dismantle limit.
-- **Movement:** walking and sprinting, jump height, ladders, ziplines and flying.
-- **World:** resource node purity, and the length of day and night.
-- **Chainsaw:** clearing radius, cutting time, and burning any fuel.
+- **Translations:** Hypertweaks now follows your game's language. Added German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Ukrainian, Japanese, Korean, and Simplified and Traditional Chinese.
 
-Each one is in pause menu > **Session Settings** > **Hypertweaks**. Nothing is deleted when you turn one down.
+The translations are AI-made, so some lines may sound wrong. Fixes and new languages are welcome: see [Help translate](https://github.com/josh-tf/hypertweaks#help-translate).
 
 ## Install
 
 Use [Satisfactory Mod Manager](https://smm.ficsit.app/) and search for Hypertweaks.
 
-Or download the zip for your platform (`Hypertweaks-0.3.1-Windows.zip`, `-WindowsServer.zip` or `-LinuxServer.zip`) and extract it into `FactoryGame/Mods/Hypertweaks`. `Hypertweaks-0.3.1.zip` holds all three and is the one mod managers use.
+Or download the zip for your platform (`Hypertweaks-0.4.0-Windows.zip`, `-WindowsServer.zip` or `-LinuxServer.zip`) and extract it into `FactoryGame/Mods/Hypertweaks`. `Hypertweaks-0.4.0.zip` holds all three and is the one mod managers use.
 
 Built for Satisfactory 1.2.6 with SML 3.12.1. Use the same mod version on the server and every client. Clients follow the host's settings.
