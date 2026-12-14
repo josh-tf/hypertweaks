@@ -14,6 +14,7 @@ dest="$T/sml-project/Mods/$plugin"
 rm -rf "$dest"
 cp -a "$root/$plugin" "$dest"
 bash "$engine/Engine/Build/BatchFiles/Linux/Build.sh" FactoryEditor Linux Development "-Project=$project" -WaitMutex -MaxParallelActions=8
+python3 "$root/scripts/localize.py" --engine "$engine" --install "$dest"
 bash "$engine/Engine/Build/BatchFiles/RunUAT.sh" "-ScriptsForProject=$project" PackagePlugin "-project=$project" \
     -DLCName=$plugin -clientconfig=Shipping -serverconfig=Shipping -utf8output -build -nocompileeditor \
     -ubtargs=-MaxParallelActions=8 -platform=Win64 -server -serverplatform=Win64+Linux -merge

@@ -1,0 +1,317 @@
+# Hypertweaks Chinese (Simplified) translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hypertweaks\n"
+"Language-Team: \n"
+"Language: zh-Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,Off"
+msgid "Off"
+msgstr "关闭"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,On"
+msgid "On"
+msgstr "开启"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityImpure"
+msgid "All impure"
+msgstr "全部低纯度"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityMap"
+msgid "As on the map"
+msgstr "与地图一致"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityNormal"
+msgid "All normal"
+msgstr "全部中纯度"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityPure"
+msgid "All pure"
+msgstr "全部高纯度"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlotsName"
+msgid "Extra inventory slots"
+msgstr "额外物品栏格数"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlotsTip"
+msgid "Added to the slots you have unlocked, for every player. 0 is off. Lowering it never deletes items: slots up to your last full one stay. Sort your inventory, then change the setting or load the save again to remove the rest."
+msgstr "在已解锁的格数之外为每位玩家增加的格数。0为关闭。调低不会删除物品：最后一个有物品的格子及之前的格子都会保留。整理物品栏后更改此设置或重新加载存档，即可移除其余格子。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,StackName"
+msgid "Stack size multiplier"
+msgstr "堆叠数量倍率"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,StackTip"
+msgid "Multiplies how many of an item fit in one slot, everywhere: inventories, containers, machines and vehicles. 1 is off. Fluids and one-per-slot items such as equipment don't change. Save and load after changing it, so machines and items already on belts pick it up."
+msgstr "将每格可容纳的物品数量乘以此倍率，对所有地方生效：物品栏、集装箱、机器和载具。1为关闭。液体以及装备等每格仅限一个的物品不受影响。更改后请保存并重新加载，使机器和传送带上已有的物品生效。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FallName"
+msgid "Fall damage (%)"
+msgstr "坠落伤害（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FallTip"
+msgid "Damage players take from falling. 100 is the game's own, 0 is none."
+msgstr "玩家坠落时受到的伤害。100为游戏自身数值，0为无伤害。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,RegenName"
+msgid "Health regeneration speed (%)"
+msgstr "生命值恢复速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,RegenTip"
+msgid "How fast players heal by themselves. 100 is the game's own speed."
+msgstr "玩家自动恢复生命值的速度。100为游戏自身速度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlowdownName"
+msgid "Healing slowdown (%)"
+msgstr "恢复减缓程度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlowdownTip"
+msgid "The game heals you slower the healthier you are. 100 is the game's own slowdown, 0 heals at the fastest rate all the way to full."
+msgstr "游戏中生命值越高，恢复越慢。100为游戏自身的减缓程度，0则始终以最快速度恢复至满。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WaitName"
+msgid "Healing wait after damage (%)"
+msgstr "受伤后恢复等待时间（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WaitTip"
+msgid "How long healing pauses after you take damage. 100 is the game's own wait, 0 is none."
+msgstr "受到伤害后暂停恢复的时长。100为游戏自身时长，0为无需等待。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HubName"
+msgid "HUB pod return time (%)"
+msgstr "枢纽货运舱返回时间（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HubTip"
+msgid "How long the HUB's freight pod is away after a milestone. 100 is the game's own time, 0 is straight back. Applies from the next launch."
+msgstr "完成里程碑后，枢纽的货运舱离开的时长。100为游戏自身时长，0为立即返回。从下次发射起生效。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ResearchName"
+msgid "MAM research time (%)"
+msgstr "分子分析机研究时间（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ResearchTip"
+msgid "How long research in the MAM takes, hard drives included. 100 is the game's own time, 0 is instant. Applies to research you start afterwards."
+msgstr "在分子分析机中研究所需的时间，包括硬盘。100为游戏自身时长，0为瞬间完成。对之后开始的研究生效。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,CraftName"
+msgid "Hand crafting speed (%)"
+msgstr "手工制作速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,CraftTip"
+msgid "How fast you craft at the Craft Bench and Equipment Workshop. 100 is the game's own speed. Recipes cost the same."
+msgstr "在制作台和装备工坊中制作的速度。100为游戏自身速度。配方消耗不变。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LiftName"
+msgid "Highest conveyor lift (m)"
+msgstr "垂直传送带最大高度（m）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LiftTip"
+msgid "How tall a single conveyor lift can be built. Anything below the game's own limit of about 48 m changes nothing. Lifts already built stay if you lower it."
+msgstr "单条垂直传送带可建造的高度。低于游戏自身上限（约48 m）的数值无效。调低后，已建造的垂直传送带会保留。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityName"
+msgid "Resource node purity"
+msgstr "资源节点纯度"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityTip"
+msgid "Gives every resource node, well and geyser the same purity, in saves you have already started too. Nodes whose purity the game's own node settings changed when the save was created keep it."
+msgstr "让所有资源节点、资源井和间歇泉的纯度相同，对已开始的存档同样有效。如果创建存档时游戏自身的节点设置更改了某些节点的纯度，这些节点将保持不变。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,DayName"
+msgid "Day length (%)"
+msgstr "白天时长（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,DayTip"
+msgid "How long daytime lasts. 100 is the game's own length."
+msgstr "白天持续的时间。100为游戏自身时长。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NightName"
+msgid "Night length (%)"
+msgstr "夜晚时长（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NightTip"
+msgid "How long the night lasts. 100 is the game's own length, 0 passes in about 3 seconds."
+msgstr "夜晚持续的时间。100为游戏自身时长，0则约3秒度过。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SplineName"
+msgid "Longest belt, pipe and rail (m)"
+msgstr "传送带、管道和铁轨最大长度（m）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SplineTip"
+msgid "How long a single conveyor belt, pipe, hypertube or railway track can be built. Anything below the game's own limits (56 m for belts and pipes, 100 m for hypertubes and rails) changes nothing. What is already built stays if you lower it."
+msgstr "单条传送带、管道、超级管道或铁轨可建造的长度。低于游戏自身上限（传送带和管道56 m，超级管道和铁轨100 m）的数值无效。调低后，已建造的部分会保留。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PolesName"
+msgid "Belts without poles"
+msgstr "传送带不建造立架"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PolesTip"
+msgid "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. Poles already built stay, and you can still build them on their own."
+msgstr "放置传送带时，不会在两端建造立架、壁架或吊架，也不收取其费用。已建造的立架会保留，你仍可单独建造它们。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SupportsName"
+msgid "Pipes without supports"
+msgstr "管道不建造立架"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SupportsTip"
+msgid "Placing a pipe or hypertube doesn't build or charge for the supports and wall mounts at its ends. Supports already built stay, and you can still build them on their own."
+msgstr "放置管道或超级管道时，不会在两端建造立架或壁架，也不收取其费用。已建造的立架会保留，你仍可单独建造它们。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WireName"
+msgid "Longest power line (m)"
+msgstr "输电线最大长度（m）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WireTip"
+msgid "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it."
+msgstr "单条输电线可建造的长度。低于游戏自身上限（100 m，输电塔之间为300 m）的数值无效。调低后，已建造的输电线会保留。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LinksName"
+msgid "Power lines per connection"
+msgstr "每个接电点的输电线数量"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LinksTip"
+msgid "How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. 0 is off. Lines already built stay if you lower it."
+msgstr "每个电线杆、机器及其他接电点可连接的输电线数量。原本可连接更多的接电点会保留自身上限。0为关闭。调低后，已建造的输电线会保留。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,DismantleName"
+msgid "Mass dismantle limit"
+msgstr "批量拆除上限"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,DismantleTip"
+msgid "How many things you can select to dismantle at once. Anything below the game's own limit of 50 changes nothing. Applies the next time you switch to dismantling."
+msgstr "一次可选择拆除的数量。低于游戏自身上限（50）的数值无效。下次切换至拆除模式时生效。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SpeedName"
+msgid "Movement speed (%)"
+msgstr "移动速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SpeedTip"
+msgid "How fast players walk and sprint. 100 is the game's own speed."
+msgstr "玩家行走和冲刺的速度。100为游戏自身速度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,JumpName"
+msgid "Jump height (%)"
+msgstr "跳跃高度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,JumpTip"
+msgid "How high players jump. 100 is the game's own height."
+msgstr "玩家跳跃的高度。100为游戏自身高度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LadderName"
+msgid "Ladder speed (%)"
+msgstr "梯子攀爬速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LadderTip"
+msgid "How fast players climb ladders. 100 is the game's own speed."
+msgstr "玩家攀爬梯子的速度。100为游戏自身速度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZiplineName"
+msgid "Zipline speed (%)"
+msgstr "电线滑索速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZiplineTip"
+msgid "How fast players ride ziplines. 100 is the game's own speed."
+msgstr "玩家使用电线滑索的速度。100为游戏自身速度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FlyName"
+msgid "Flying speed (%)"
+msgstr "飞行速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FlyTip"
+msgid "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
+msgstr "玩家使用悬浮背包或在游戏飞行模式下的飞行速度。100为游戏自身速度。喷射背包不受影响。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawRadiusName"
+msgid "Chainsaw clearing radius (%)"
+msgstr "链锯清除半径（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawRadiusTip"
+msgid "How far around a tree the chainsaw also clears plants. 100 is the game's own radius."
+msgstr "链锯砍树时一并清除周围植物的范围。100为游戏自身半径。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawTimeName"
+msgid "Chainsaw cutting time (%)"
+msgstr "链锯切割时间（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawTimeTip"
+msgid "How long the chainsaw takes to cut down a tree. 100 is the game's own time, 0 is almost instant."
+msgstr "链锯砍倒一棵树所需的时间。100为游戏自身时长，0为几乎瞬间完成。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawFuelName"
+msgid "Chainsaw burns any fuel"
+msgstr "链锯可使用任意燃料"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawFuelTip"
+msgid "When you run out of the chainsaw's own fuel it burns any other solid or packaged fuel you carry, the weakest first. It never takes nuclear fuel rods."
+msgstr "链锯自身的燃料耗尽后，会使用你携带的其他固态或桶装燃料，优先使用能量最低的。绝不会使用核燃料棒。"
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,SettingsCategory"
+msgid "Hypertweaks"
+msgstr "Hypertweaks"
+

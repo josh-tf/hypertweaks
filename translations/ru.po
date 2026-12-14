@@ -1,0 +1,317 @@
+# Hypertweaks Russian translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hypertweaks\n"
+"Language-Team: \n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,Off"
+msgid "Off"
+msgstr "Выкл."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,On"
+msgid "On"
+msgstr "Вкл."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityImpure"
+msgid "All impure"
+msgstr "Все бедные"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityMap"
+msgid "As on the map"
+msgstr "Как на карте"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityNormal"
+msgid "All normal"
+msgstr "Все обычные"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityPure"
+msgid "All pure"
+msgstr "Все богатые"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlotsName"
+msgid "Extra inventory slots"
+msgstr "Дополнительные ячейки инвентаря"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlotsTip"
+msgid "Added to the slots you have unlocked, for every player. 0 is off. Lowering it never deletes items: slots up to your last full one stay. Sort your inventory, then change the setting or load the save again to remove the rest."
+msgstr "Добавляются к открытым ячейкам у каждого игрока. 0 — выкл. При уменьшении предметы не удаляются: ячейки до последней занятой остаются. Чтобы убрать остальные, отсортируйте инвентарь, а затем измените настройку или заново загрузите сохранение."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,StackName"
+msgid "Stack size multiplier"
+msgstr "Множитель размера стека"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,StackTip"
+msgid "Multiplies how many of an item fit in one slot, everywhere: inventories, containers, machines and vehicles. 1 is off. Fluids and one-per-slot items such as equipment don't change. Save and load after changing it, so machines and items already on belts pick it up."
+msgstr "Умножает число единиц предмета, которое помещается в одну ячейку, везде: в инвентаре, контейнерах, машинах и транспорте. 1 — выкл. Не действует на жидкости и предметы, которые занимают ячейку целиком, например экипировку. После изменения сохраните и загрузите игру, чтобы новое значение применилось к машинам и предметам на лентах."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FallName"
+msgid "Fall damage (%)"
+msgstr "Урон от падения (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FallTip"
+msgid "Damage players take from falling. 100 is the game's own, 0 is none."
+msgstr "Урон, который игроки получают при падении. 100 — как в игре, 0 — без урона."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,RegenName"
+msgid "Health regeneration speed (%)"
+msgstr "Скорость восстановления здоровья (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,RegenTip"
+msgid "How fast players heal by themselves. 100 is the game's own speed."
+msgstr "Как быстро здоровье игроков восстанавливается само. 100 — стандартная скорость."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlowdownName"
+msgid "Healing slowdown (%)"
+msgstr "Замедление восстановления (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlowdownTip"
+msgid "The game heals you slower the healthier you are. 100 is the game's own slowdown, 0 heals at the fastest rate all the way to full."
+msgstr "Чем больше у вас здоровья, тем медленнее оно восстанавливается. 100 — стандартное замедление, 0 — максимальная скорость до полного восстановления."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WaitName"
+msgid "Healing wait after damage (%)"
+msgstr "Задержка восстановления после урона (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WaitTip"
+msgid "How long healing pauses after you take damage. 100 is the game's own wait, 0 is none."
+msgstr "На сколько прерывается восстановление после получения урона. 100 — стандартная задержка, 0 — без задержки."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HubName"
+msgid "HUB pod return time (%)"
+msgstr "Время возвращения корабля ХАБа (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HubTip"
+msgid "How long the HUB's freight pod is away after a milestone. 100 is the game's own time, 0 is straight back. Applies from the next launch."
+msgstr "Сколько отсутствует грузовой корабль ХАБа после достижения цели. 100 — стандартное время, 0 — возвращается сразу. Действует со следующего запуска корабля."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ResearchName"
+msgid "MAM research time (%)"
+msgstr "Время исследований в ММА (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ResearchTip"
+msgid "How long research in the MAM takes, hard drives included. 100 is the game's own time, 0 is instant. Applies to research you start afterwards."
+msgstr "Сколько длятся исследования в ММА, включая жёсткие диски. 100 — стандартное время, 0 — мгновенно. Действует на исследования, начатые после изменения."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,CraftName"
+msgid "Hand crafting speed (%)"
+msgstr "Скорость ручного изготовления (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,CraftTip"
+msgid "How fast you craft at the Craft Bench and Equipment Workshop. 100 is the game's own speed. Recipes cost the same."
+msgstr "Как быстро вы изготавливаете предметы на верстаке и в мастерской. 100 — стандартная скорость. Стоимость рецептов не меняется."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LiftName"
+msgid "Highest conveyor lift (m)"
+msgstr "Макс. высота конвейерного лифта (м)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LiftTip"
+msgid "How tall a single conveyor lift can be built. Anything below the game's own limit of about 48 m changes nothing. Lifts already built stay if you lower it."
+msgstr "Какой высоты может быть один конвейерный лифт. Значения ниже стандартного предела игры (около 48 м) ничего не меняют. При уменьшении построенные лифты остаются."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityName"
+msgid "Resource node purity"
+msgstr "Качество месторождений"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityTip"
+msgid "Gives every resource node, well and geyser the same purity, in saves you have already started too. Nodes whose purity the game's own node settings changed when the save was created keep it."
+msgstr "Делает качество всех месторождений, скважин и гейзеров одинаковым, в том числе в уже начатых сохранениях. Месторождения, качество которых изменили настройки самой игры при создании сохранения, остаются как есть."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,DayName"
+msgid "Day length (%)"
+msgstr "Длительность дня (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,DayTip"
+msgid "How long daytime lasts. 100 is the game's own length."
+msgstr "Сколько длится светлое время суток. 100 — стандартная длительность."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NightName"
+msgid "Night length (%)"
+msgstr "Длительность ночи (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NightTip"
+msgid "How long the night lasts. 100 is the game's own length, 0 passes in about 3 seconds."
+msgstr "Сколько длится ночь. 100 — стандартная длительность, 0 — ночь проходит примерно за 3 секунды."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SplineName"
+msgid "Longest belt, pipe and rail (m)"
+msgstr "Макс. длина лент, труб и путей (м)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SplineTip"
+msgid "How long a single conveyor belt, pipe, hypertube or railway track can be built. Anything below the game's own limits (56 m for belts and pipes, 100 m for hypertubes and rails) changes nothing. What is already built stays if you lower it."
+msgstr "Какой длины может быть один участок конвейерной ленты, трубы, гипертрубы или железнодорожного пути. Значения ниже стандартных пределов игры (56 м для лент и труб, 100 м для гипертруб и путей) ничего не меняют. При уменьшении всё построенное остаётся."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PolesName"
+msgid "Belts without poles"
+msgstr "Ленты без стоек"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PolesTip"
+msgid "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. Poles already built stay, and you can still build them on their own."
+msgstr "При прокладке конвейерной ленты на её концах не строятся стойки, настенные и потолочные крепления, и ресурсы на них не тратятся. Построенные стойки остаются, и их по-прежнему можно строить отдельно."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SupportsName"
+msgid "Pipes without supports"
+msgstr "Трубы без опор"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SupportsTip"
+msgid "Placing a pipe or hypertube doesn't build or charge for the supports and wall mounts at its ends. Supports already built stay, and you can still build them on their own."
+msgstr "При прокладке трубы или гипертрубы на её концах не строятся обычные и настенные опоры, и ресурсы на них не тратятся. Построенные опоры остаются, и их по-прежнему можно строить отдельно."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WireName"
+msgid "Longest power line (m)"
+msgstr "Макс. длина линии электросети (м)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WireTip"
+msgid "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it."
+msgstr "Какой длины может быть одна линия электросети. Значения ниже стандартных пределов игры (100 м или 300 м между опорами ЛЭП) ничего не меняют. При уменьшении построенные линии остаются."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LinksName"
+msgid "Power lines per connection"
+msgstr "Линий электросети на соединение"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LinksTip"
+msgid "How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. 0 is off. Lines already built stay if you lower it."
+msgstr "Сколько линий электросети можно подключить к каждому электростолбу, машине и другому разъёму питания. Если где-то предел и так выше, он сохраняется. 0 — выкл. При уменьшении построенные линии остаются."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,DismantleName"
+msgid "Mass dismantle limit"
+msgstr "Предел массового сноса"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,DismantleTip"
+msgid "How many things you can select to dismantle at once. Anything below the game's own limit of 50 changes nothing. Applies the next time you switch to dismantling."
+msgstr "Сколько объектов можно выбрать для сноса за один раз. Значения ниже стандартного предела игры (50) ничего не меняют. Действует со следующего включения режима сноса."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SpeedName"
+msgid "Movement speed (%)"
+msgstr "Скорость передвижения (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SpeedTip"
+msgid "How fast players walk and sprint. 100 is the game's own speed."
+msgstr "Как быстро игроки ходят и бегают. 100 — стандартная скорость."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,JumpName"
+msgid "Jump height (%)"
+msgstr "Высота прыжка (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,JumpTip"
+msgid "How high players jump. 100 is the game's own height."
+msgstr "Как высоко прыгают игроки. 100 — стандартная высота."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LadderName"
+msgid "Ladder speed (%)"
+msgstr "Скорость на лестницах (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,LadderTip"
+msgid "How fast players climb ladders. 100 is the game's own speed."
+msgstr "Как быстро игроки поднимаются по приставным лестницам. 100 — стандартная скорость."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZiplineName"
+msgid "Zipline speed (%)"
+msgstr "Скорость зиплайна (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZiplineTip"
+msgid "How fast players ride ziplines. 100 is the game's own speed."
+msgstr "Как быстро игроки перемещаются на зиплайне. 100 — стандартная скорость."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FlyName"
+msgid "Flying speed (%)"
+msgstr "Скорость полёта (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FlyTip"
+msgid "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
+msgstr "Как быстро игроки летают с ранцем для парения или в режиме полёта. 100 — стандартная скорость. На реактивный ранец не влияет."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawRadiusName"
+msgid "Chainsaw clearing radius (%)"
+msgstr "Радиус расчистки цепной пилой (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawRadiusTip"
+msgid "How far around a tree the chainsaw also clears plants. 100 is the game's own radius."
+msgstr "На каком расстоянии вокруг дерева цепная пила также убирает растения. 100 — стандартный радиус."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawTimeName"
+msgid "Chainsaw cutting time (%)"
+msgstr "Время спила цепной пилой (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawTimeTip"
+msgid "How long the chainsaw takes to cut down a tree. 100 is the game's own time, 0 is almost instant."
+msgstr "За какое время цепная пила спиливает дерево. 100 — стандартное время, 0 — почти мгновенно."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawFuelName"
+msgid "Chainsaw burns any fuel"
+msgstr "Цепная пила работает на любом топливе"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawFuelTip"
+msgid "When you run out of the chainsaw's own fuel it burns any other solid or packaged fuel you carry, the weakest first. It never takes nuclear fuel rods."
+msgstr "Когда заканчивается обычное топливо цепной пилы, она расходует любое другое твёрдое или упакованное топливо из вашего инвентаря, начиная с самого слабого. Ядерные топливные стержни не расходуются никогда."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,SettingsCategory"
+msgid "Hypertweaks"
+msgstr "Hypertweaks"
+

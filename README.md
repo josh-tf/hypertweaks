@@ -75,6 +75,8 @@ bash scripts/build.sh
 
 The banner and logo in `docs/media` come from `scripts/make-media.py` (renders, Blender 4.3) and `node scripts/make-banner.mjs` (layout). `scripts/make-icon.py` draws the mod icon.
 
+`translations/` holds the text of the mod, one `.po` file per language. English comes from the source, so change it there and run `python3 scripts/localize.py`. To add a language, copy `en.po` to its code (`de.po`, `pt-BR.po`) and translate each `msgstr`. The build compiles them into the mod.
+
 ## Credits
 
 Satisfactory and FICSIT belong to Coffee Stain.
