@@ -7,7 +7,7 @@
 #include "Subsystem/ModSubsystem.h"
 #include "Hypertweaks.generated.h"
 
-/** Heading of the per-save settings (pause menu > Session Settings). */
+/** Heading of the per-save settings (pause menu > Mod Savegame Settings). */
 UCLASS()
 class HYPERTWEAKS_API UHypertweaksSettingsCategory : public UFGUserSettingCategory
 {

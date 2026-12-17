@@ -1,7 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 
-// Session settings (pause menu > Session Settings), kept in each save. A save that never touched one stores nothing
+// Session settings (pause menu > Mod Savegame Settings), kept in each save. A save that never touched one stores nothing
 // and plays as vanilla: every default below means "leave the game alone".
 enum ESetting : int32
 {

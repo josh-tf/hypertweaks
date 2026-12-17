@@ -8,7 +8,7 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 
 ## Get started
 
-1. Open pause menu > **Session Settings** > **Hypertweaks**. The settings are on the new game screen too.
+1. Open pause menu > **Mod Savegame Settings** > **Hypertweaks**. The settings are on the new game screen too.
 2. Change the ones you want. There is nothing to research or build.
 
 | Setting | Range | Off | What it does |

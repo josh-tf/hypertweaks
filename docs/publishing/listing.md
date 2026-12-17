@@ -9,7 +9,7 @@ Bigger inventory and stacks, longer belts and power lines, faster crafting and m
 
 ## Quick start
 
-1. Open pause menu > **Session Settings** > **Hypertweaks**. The settings are on the new game screen too.
+1. Open pause menu > **Mod Savegame Settings** > **Hypertweaks**. The settings are on the new game screen too.
 2. Change the ones you want. There is nothing to research or build.
 
 ## Settings
