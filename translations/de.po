@@ -213,7 +213,7 @@ msgstr "Wie lang eine einzelne Stromleitung gebaut werden kann. Werte unter den 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,LinksName"
 msgid "Power lines per connection"
-msgstr "Stromleitungen pro Anschluss"
+msgstr "Anzahl Stromleitungen pro Anschluss"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,LinksTip"
@@ -283,12 +283,12 @@ msgstr "Wie schnell Spieler mit dem Schweberucksack oder im Flugmodus des Spiels
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,SawRadiusName"
 msgid "Chainsaw clearing radius (%)"
-msgstr "Rodungsradius der Kettensäge (%)"
+msgstr "Rodungsumkreis der Kettensäge (%)"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,SawRadiusTip"
 msgid "How far around a tree the chainsaw also clears plants. 100 is the game's own radius."
-msgstr "In welchem Umkreis um einen Baum die Kettensäge auch Pflanzen entfernt. 100 ist der normale Radius des Spiels."
+msgstr "In welchem Umkreis um einen Baum die Kettensäge auch Pflanzen entfernt. 100 ist der normale Wert des Spiels."
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,SawTimeName"
@@ -308,7 +308,7 @@ msgstr "Kettensäge verbrennt jeden Treibstoff"
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,SawFuelTip"
 msgid "When you run out of the chainsaw's own fuel it burns any other solid or packaged fuel you carry, the weakest first. It never takes nuclear fuel rods."
-msgstr "Geht dir der normale Treibstoff der Kettensäge aus, verbrennt sie jeden anderen festen oder abgefüllten Treibstoff, den du dabeihast, den schwächsten zuerst. Brennstäbe nimmt sie nie."
+msgstr "Geht dir der Standardtreibstoff der Kettensäge aus, verbrennt sie jeden anderen festen oder abgefüllten Treibstoff, den du dabeihast, den schwächsten zuerst, aber nie Nuklearbrennstäbe."
 
 #: Hypertweaks.h
 msgctxt "Hypertweaks,SettingsCategory"
