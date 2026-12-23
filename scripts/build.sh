@@ -11,8 +11,10 @@ project="$T/sml-project/FactoryGame.uproject"
 engine="$T/UnrealEngineCSS"
 export WINEDEBUG=-all UE_WINE_MSVC="$T/msvc"
 dest="$T/sml-project/Mods/$plugin"
+unset HYPERTWEAKS_SELFTEST
 rm -rf "$dest"
 cp -a "$root/$plugin" "$dest"
+touch "$dest/Source/$plugin/$plugin.Build.cs" # or the build tool may reuse a self-test build's
 bash "$engine/Engine/Build/BatchFiles/Linux/Build.sh" FactoryEditor Linux Development "-Project=$project" -WaitMutex -MaxParallelActions=8
 python3 "$root/scripts/localize.py" --engine "$engine" --install "$dest"
 bash "$engine/Engine/Build/BatchFiles/RunUAT.sh" "-ScriptsForProject=$project" PackagePlugin "-project=$project" \
@@ -21,6 +23,9 @@ bash "$engine/Engine/Build/BatchFiles/RunUAT.sh" "-ScriptsForProject=$project" P
 # Release set, as Teleport Logistics ships it: combined zip (SMM and ficsit), one per platform, source, checksums.
 version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["SemVersion"])' "$root/$plugin/$plugin.uplugin")
 archived="$T/sml-project/Saved/ArchivedPlugins/$plugin"
+# A self-test build must never ship. Its checks log SELFTEST lines, which sit in the binaries as UTF-16.
+[[ $(unzip -p "$archived/$plugin.zip" '*.so' '*.dll' | strings -e l | grep -c SELFTEST) -eq 0 ]] ||
+    { echo "Self-test code in the packaged binaries: not a release build" >&2; exit 1; }
 mkdir -p "$root/dist"
 cd "$root/dist"
 cp "$archived/$plugin.zip" "$plugin-$version.zip"
