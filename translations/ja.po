@@ -11,116 +11,6 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: Hypertweaks.cpp
-msgctxt "Hypertweaks,Off"
-msgid "Off"
-msgstr "オフ"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,On"
-msgid "On"
-msgstr "オン"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,PurityImpure"
-msgid "All impure"
-msgstr "すべて低純度"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,PurityMap"
-msgid "As on the map"
-msgstr "マップのまま"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,PurityNormal"
-msgid "All normal"
-msgstr "すべて中純度"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,PurityPure"
-msgid "All pure"
-msgstr "すべて高純度"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,SlotsName"
-msgid "Extra inventory slots"
-msgstr "追加インベントリスロット"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,SlotsTip"
-msgid "Added to the slots you have unlocked, for every player. 0 is off. Lowering it never deletes items: slots up to your last full one stay. Sort your inventory, then change the setting or load the save again to remove the rest."
-msgstr "アンロック済みのスロットに加えて、全プレイヤーに追加される。0でオフ。下げてもアイテムが消えることはなく、アイテムが入っている最後のスロットまでは残る。残りを減らすには、インベントリを整理してから設定を変更するか、セーブを読み込み直す。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,StackName"
-msgid "Stack size multiplier"
-msgstr "スタックサイズ倍率"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,StackTip"
-msgid "Multiplies how many of an item fit in one slot, everywhere: inventories, containers, machines and vehicles. 1 is off. Fluids and one-per-slot items such as equipment don't change. Save and load after changing it, so machines and items already on belts pick it up."
-msgstr "インベントリ、コンテナ、設備、車両のすべてで、1スロットに入るアイテムの数にこの倍率を掛ける。1でオフ。液体と、装備など1スロットに1個のアイテムは変わらない。変更後にセーブして読み込み直すと、設備やベルト上のアイテムにも反映される。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,FallName"
-msgid "Fall damage (%)"
-msgstr "落下ダメージ（%）"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,FallTip"
-msgid "Damage players take from falling. 100 is the game's own, 0 is none."
-msgstr "落下時にプレイヤーが受けるダメージ。100でゲーム本来の値、0でダメージなし。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,RegenName"
-msgid "Health regeneration speed (%)"
-msgstr "体力の自然回復速度（%）"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,RegenTip"
-msgid "How fast players heal by themselves. 100 is the game's own speed."
-msgstr "プレイヤーの体力が自然に回復する速さ。100でゲーム本来の速度。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,SlowdownName"
-msgid "Healing slowdown (%)"
-msgstr "回復の減速（%）"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,SlowdownTip"
-msgid "The game heals you slower the healthier you are. 100 is the game's own slowdown, 0 heals at the fastest rate all the way to full."
-msgstr "ゲーム本来の仕様では、体力が多いほど回復が遅くなる。100でゲーム本来の減速、0で全快まで最高速度のまま回復する。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,WaitName"
-msgid "Healing wait after damage (%)"
-msgstr "被ダメージ後の回復待ち時間（%）"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,WaitTip"
-msgid "How long healing pauses after you take damage. 100 is the game's own wait, 0 is none."
-msgstr "ダメージを受けた後、回復が止まる時間。100でゲーム本来の時間、0で待ち時間なし。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,HubName"
-msgid "HUB pod return time (%)"
-msgstr "HUBポッドの帰還時間（%）"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,HubTip"
-msgid "How long the HUB's freight pod is away after a milestone. 100 is the game's own time, 0 is straight back. Applies from the next launch."
-msgstr "マイルストーン達成後、HUBの貨物ポッドが戻るまでの時間。100でゲーム本来の時間、0ですぐに戻る。次回の打ち上げから適用される。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,ResearchName"
-msgid "MAM research time (%)"
-msgstr "MAMの研究時間（%）"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,ResearchTip"
-msgid "How long research in the MAM takes, hard drives included. 100 is the game's own time, 0 is instant. Applies to research you start afterwards."
-msgstr "ハードドライブの分析を含む、MAMでの研究にかかる時間。100でゲーム本来の時間、0で即時。以降に開始した研究に適用される。"
-
-#: Hypertweaks.cpp
 msgctxt "Hypertweaks,CraftName"
 msgid "Hand crafting speed (%)"
 msgstr "手動作成の速度（%）"
@@ -129,26 +19,6 @@ msgstr "手動作成の速度（%）"
 msgctxt "Hypertweaks,CraftTip"
 msgid "How fast you craft at the Craft Bench and Equipment Workshop. 100 is the game's own speed. Recipes cost the same."
 msgstr "工作台と装備品作業場での作成速度。100でゲーム本来の速度。レシピのコストは変わらない。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,LiftName"
-msgid "Highest conveyor lift (m)"
-msgstr "コンベア・リフトの最大高さ（m）"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,LiftTip"
-msgid "How tall a single conveyor lift can be built. Anything below the game's own limit of about 48 m changes nothing. Lifts already built stay if you lower it."
-msgstr "コンベア・リフト1基あたりの最大高さ。ゲーム本来の上限（約48 m）を下回る値では何も変わらない。下げても建設済みのリフトは残る。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,PurityName"
-msgid "Resource node purity"
-msgstr "資源ノードの純度"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,PurityTip"
-msgid "Gives every resource node, well and geyser the same purity, in saves you have already started too. Nodes whose purity the game's own node settings changed when the save was created keep it."
-msgstr "すべての資源ノード、資源井、間欠泉を同じ純度にする。すでに始めたセーブにも適用される。セーブ作成時にゲーム本来のノード設定で純度が変更されたノードは、その純度を維持する。"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,DayName"
@@ -161,66 +31,6 @@ msgid "How long daytime lasts. 100 is the game's own length."
 msgstr "昼が続く時間。100でゲーム本来の長さ。"
 
 #: Hypertweaks.cpp
-msgctxt "Hypertweaks,NightName"
-msgid "Night length (%)"
-msgstr "夜の長さ（%）"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,NightTip"
-msgid "How long the night lasts. 100 is the game's own length, 0 passes in about 3 seconds."
-msgstr "夜が続く時間。100でゲーム本来の長さ、0では約3秒で明ける。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,SplineName"
-msgid "Longest belt, pipe and rail (m)"
-msgstr "ベルト、パイプ、線路の最大長（m）"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,SplineTip"
-msgid "How long a single conveyor belt, pipe, hypertube or railway track can be built. Anything below the game's own limits (56 m for belts and pipes, 100 m for hypertubes and rails) changes nothing. What is already built stays if you lower it."
-msgstr "コンベア・ベルト、パイプ、ハイパーチューブ、線路1本あたりの最大長。ゲーム本来の上限（ベルトとパイプは56 m、ハイパーチューブと線路は100 m）を下回る値では何も変わらない。下げても建設済みのものは残る。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,PolesName"
-msgid "Belts without poles"
-msgstr "ポールなしのベルト"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,PolesTip"
-msgid "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. Poles already built stay, and you can still build them on their own."
-msgstr "コンベア・ベルトの設置時に、両端のポールや壁用・天井用マウントが建設されず、コストもかからない。建設済みのポールは残り、ポール単体での建設も引き続き可能。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,SupportsName"
-msgid "Pipes without supports"
-msgstr "支柱なしのパイプ"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,SupportsTip"
-msgid "Placing a pipe or hypertube doesn't build or charge for the supports and wall mounts at its ends. Supports already built stay, and you can still build them on their own."
-msgstr "パイプやハイパーチューブの設置時に、両端の支柱や壁用支柱が建設されず、コストもかからない。建設済みの支柱は残り、支柱単体での建設も引き続き可能。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,WireName"
-msgid "Longest power line (m)"
-msgstr "電線の最大長（m）"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,WireTip"
-msgid "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it."
-msgstr "電線1本あたりの最大長。ゲーム本来の上限（100 m、送電塔間は300 m）を下回る値では何も変わらない。下げても建設済みの電線は残る。"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,LinksName"
-msgid "Power lines per connection"
-msgstr "接続箇所ごとの電線数"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,LinksTip"
-msgid "How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. 0 is off. Lines already built stay if you lower it."
-msgstr "電柱、設備、その他の電源コネクタ1か所に接続できる電線の数。もともとこれより多く接続できるものは、本来の上限を維持する。0でオフ。下げても建設済みの電線は残る。"
-
-#: Hypertweaks.cpp
 msgctxt "Hypertweaks,DismantleName"
 msgid "Mass dismantle limit"
 msgstr "一括解体の上限"
@@ -231,14 +41,34 @@ msgid "How many things you can select to dismantle at once. Anything below the g
 msgstr "一度に選択して解体できる数。ゲーム本来の上限（50）を下回る値では何も変わらない。次に解体モードに切り替えたときから適用される。"
 
 #: Hypertweaks.cpp
-msgctxt "Hypertweaks,SpeedName"
-msgid "Movement speed (%)"
-msgstr "移動速度（%）"
+msgctxt "Hypertweaks,FallName"
+msgid "Fall damage (%)"
+msgstr "落下ダメージ（%）"
 
 #: Hypertweaks.cpp
-msgctxt "Hypertweaks,SpeedTip"
-msgid "How fast players walk and sprint. 100 is the game's own speed."
-msgstr "プレイヤーの歩行とダッシュの速さ。100でゲーム本来の速度。"
+msgctxt "Hypertweaks,FallTip"
+msgid "Damage players take from falling. 100 is the game's own, 0 is none."
+msgstr "落下時にプレイヤーが受けるダメージ。100でゲーム本来の値、0でダメージなし。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FlyName"
+msgid "Flying speed (%)"
+msgstr "飛行速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FlyTip"
+msgid "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
+msgstr "ホバーパックやゲームのフライトモードで飛ぶ速さ。100でゲーム本来の速度。ジェットパックは変わらない。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HubName"
+msgid "HUB pod return time (%)"
+msgstr "HUBポッドの帰還時間（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HubTip"
+msgid "How long the HUB's freight pod is away after a milestone. 100 is the game's own time, 0 is straight back. Applies from the next launch."
+msgstr "マイルストーン達成後、HUBの貨物ポッドが戻るまでの時間。100でゲーム本来の時間、0ですぐに戻る。次回の打ち上げから適用される。"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,JumpName"
@@ -261,24 +91,114 @@ msgid "How fast players climb ladders. 100 is the game's own speed."
 msgstr "プレイヤーがはしごを昇り降りする速さ。100でゲーム本来の速度。"
 
 #: Hypertweaks.cpp
-msgctxt "Hypertweaks,ZiplineName"
-msgid "Zipline speed (%)"
-msgstr "ジップラインの速度（%）"
+msgctxt "Hypertweaks,LiftName"
+msgid "Highest conveyor lift (m)"
+msgstr "コンベア・リフトの最大高さ（m）"
 
 #: Hypertweaks.cpp
-msgctxt "Hypertweaks,ZiplineTip"
-msgid "How fast players ride ziplines. 100 is the game's own speed."
-msgstr "プレイヤーがジップラインで移動する速さ。100でゲーム本来の速度。"
+msgctxt "Hypertweaks,LiftTip"
+msgid "How tall a single conveyor lift can be built. Anything below the game's own limit of about 48 m changes nothing. Lifts already built stay if you lower it."
+msgstr "コンベア・リフト1基あたりの最大高さ。ゲーム本来の上限（約48 m）を下回る値では何も変わらない。下げても建設済みのリフトは残る。"
 
 #: Hypertweaks.cpp
-msgctxt "Hypertweaks,FlyName"
-msgid "Flying speed (%)"
-msgstr "飛行速度（%）"
+msgctxt "Hypertweaks,LinksName"
+msgid "Power lines per connection"
+msgstr "接続箇所ごとの電線数"
 
 #: Hypertweaks.cpp
-msgctxt "Hypertweaks,FlyTip"
-msgid "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
-msgstr "ホバーパックやゲームのフライトモードで飛ぶ速さ。100でゲーム本来の速度。ジェットパックは変わらない。"
+msgctxt "Hypertweaks,LinksTip"
+msgid "How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. 0 is off. Lines already built stay if you lower it."
+msgstr "電柱、設備、その他の電源コネクタ1か所に接続できる電線の数。もともとこれより多く接続できるものは、本来の上限を維持する。0でオフ。下げても建設済みの電線は残る。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NightName"
+msgid "Night length (%)"
+msgstr "夜の長さ（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NightTip"
+msgid "How long the night lasts. 100 is the game's own length, 0 passes in about 3 seconds."
+msgstr "夜が続く時間。100でゲーム本来の長さ、0では約3秒で明ける。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,Off"
+msgid "Off"
+msgstr "オフ"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,On"
+msgid "On"
+msgstr "オン"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PolesName"
+msgid "Belts without poles"
+msgstr "ポールなしのベルト"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PolesTip"
+msgid "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. Poles already built stay, and you can still build them on their own."
+msgstr "コンベア・ベルトの設置時に、両端のポールや壁用・天井用マウントが建設されず、コストもかからない。建設済みのポールは残り、ポール単体での建設も引き続き可能。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityImpure"
+msgid "All impure"
+msgstr "すべて低純度"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityMap"
+msgid "As on the map"
+msgstr "マップのまま"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityName"
+msgid "Resource node purity"
+msgstr "資源ノードの純度"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityNormal"
+msgid "All normal"
+msgstr "すべて中純度"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityPure"
+msgid "All pure"
+msgstr "すべて高純度"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,PurityTip"
+msgid "Gives every resource node, well and geyser the same purity, in saves you have already started too. Nodes whose purity the game's own node settings changed when the save was created keep it."
+msgstr "すべての資源ノード、資源井、間欠泉を同じ純度にする。すでに始めたセーブにも適用される。セーブ作成時にゲーム本来のノード設定で純度が変更されたノードは、その純度を維持する。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,RegenName"
+msgid "Health regeneration speed (%)"
+msgstr "体力の自然回復速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,RegenTip"
+msgid "How fast players heal by themselves. 100 is the game's own speed."
+msgstr "プレイヤーの体力が自然に回復する速さ。100でゲーム本来の速度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ResearchName"
+msgid "MAM research time (%)"
+msgstr "MAMの研究時間（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ResearchTip"
+msgid "How long research in the MAM takes, hard drives included. 100 is the game's own time, 0 is instant. Applies to research you start afterwards."
+msgstr "ハードドライブの分析を含む、MAMでの研究にかかる時間。100でゲーム本来の時間、0で即時。以降に開始した研究に適用される。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawFuelName"
+msgid "Chainsaw burns any fuel"
+msgstr "チェーンソーであらゆる燃料を使用"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SawFuelTip"
+msgid "When you run out of the chainsaw's own fuel it burns any other solid or packaged fuel you carry, the weakest first. It never takes nuclear fuel rods."
+msgstr "チェーンソー本来の燃料が切れると、所持している他の固体燃料や包装済み燃料を、弱いものから順に消費する。核燃料棒は消費しない。"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,SawRadiusName"
@@ -300,18 +220,98 @@ msgctxt "Hypertweaks,SawTimeTip"
 msgid "How long the chainsaw takes to cut down a tree. 100 is the game's own time, 0 is almost instant."
 msgstr "チェーンソーで木を切り倒すのにかかる時間。100でゲーム本来の時間、0でほぼ即時。"
 
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,SawFuelName"
-msgid "Chainsaw burns any fuel"
-msgstr "チェーンソーであらゆる燃料を使用"
-
-#: Hypertweaks.cpp
-msgctxt "Hypertweaks,SawFuelTip"
-msgid "When you run out of the chainsaw's own fuel it burns any other solid or packaged fuel you carry, the weakest first. It never takes nuclear fuel rods."
-msgstr "チェーンソー本来の燃料が切れると、所持している他の固体燃料や包装済み燃料を、弱いものから順に消費する。核燃料棒は消費しない。"
-
 #: Hypertweaks.h
 msgctxt "Hypertweaks,SettingsCategory"
 msgid "Hypertweaks"
 msgstr "Hypertweaks"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlotsName"
+msgid "Extra inventory slots"
+msgstr "追加インベントリスロット"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlotsTip"
+msgid "Added to the slots you have unlocked, for every player. 0 is off. Lowering it never deletes items: slots up to your last full one stay. Sort your inventory, then change the setting or load the save again to remove the rest."
+msgstr "アンロック済みのスロットに加えて、全プレイヤーに追加される。0でオフ。下げてもアイテムが消えることはなく、アイテムが入っている最後のスロットまでは残る。残りを減らすには、インベントリを整理してから設定を変更するか、セーブを読み込み直す。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlowdownName"
+msgid "Healing slowdown (%)"
+msgstr "回復の減速（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SlowdownTip"
+msgid "The game heals you slower the healthier you are. 100 is the game's own slowdown, 0 heals at the fastest rate all the way to full."
+msgstr "ゲーム本来の仕様では、体力が多いほど回復が遅くなる。100でゲーム本来の減速、0で全快まで最高速度のまま回復する。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SpeedName"
+msgid "Movement speed (%)"
+msgstr "移動速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SpeedTip"
+msgid "How fast players walk and sprint. 100 is the game's own speed."
+msgstr "プレイヤーの歩行とダッシュの速さ。100でゲーム本来の速度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SplineName"
+msgid "Longest belt, pipe and rail (m)"
+msgstr "ベルト、パイプ、線路の最大長（m）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SplineTip"
+msgid "How long a single conveyor belt, pipe, hypertube or railway track can be built. Anything below the game's own limits (56 m for belts and pipes, 100 m for hypertubes and rails) changes nothing. What is already built stays if you lower it."
+msgstr "コンベア・ベルト、パイプ、ハイパーチューブ、線路1本あたりの最大長。ゲーム本来の上限（ベルトとパイプは56 m、ハイパーチューブと線路は100 m）を下回る値では何も変わらない。下げても建設済みのものは残る。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,StackName"
+msgid "Stack size multiplier"
+msgstr "スタックサイズ倍率"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,StackTip"
+msgid "Multiplies how many of an item fit in one slot, everywhere: inventories, containers, machines and vehicles. 1 is off. Fluids and one-per-slot items such as equipment don't change. Save and load after changing it, so machines and items already on belts pick it up."
+msgstr "インベントリ、コンテナ、設備、車両のすべてで、1スロットに入るアイテムの数にこの倍率を掛ける。1でオフ。液体と、装備など1スロットに1個のアイテムは変わらない。変更後にセーブして読み込み直すと、設備やベルト上のアイテムにも反映される。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SupportsName"
+msgid "Pipes without supports"
+msgstr "支柱なしのパイプ"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,SupportsTip"
+msgid "Placing a pipe or hypertube doesn't build or charge for the supports and wall mounts at its ends. Supports already built stay, and you can still build them on their own."
+msgstr "パイプやハイパーチューブの設置時に、両端の支柱や壁用支柱が建設されず、コストもかからない。建設済みの支柱は残り、支柱単体での建設も引き続き可能。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WaitName"
+msgid "Healing wait after damage (%)"
+msgstr "被ダメージ後の回復待ち時間（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WaitTip"
+msgid "How long healing pauses after you take damage. 100 is the game's own wait, 0 is none."
+msgstr "ダメージを受けた後、回復が止まる時間。100でゲーム本来の時間、0で待ち時間なし。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WireName"
+msgid "Longest power line (m)"
+msgstr "電線の最大長（m）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,WireTip"
+msgid "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it."
+msgstr "電線1本あたりの最大長。ゲーム本来の上限（100 m、送電塔間は300 m）を下回る値では何も変わらない。下げても建設済みの電線は残る。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZiplineName"
+msgid "Zipline speed (%)"
+msgstr "ジップラインの速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZiplineTip"
+msgid "How fast players ride ziplines. 100 is the game's own speed."
+msgstr "プレイヤーがジップラインで移動する速さ。100でゲーム本来の速度。"
 
