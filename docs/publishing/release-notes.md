@@ -5,7 +5,7 @@ Better German translation. Beta: keep a backup of your saves.
 ## Fixed
 
 - **German translation:** clearer and more natural wording, thanks to @PaulGrayson-Code.
-- **Settings menu name:** in-game text now points to **Mod Savegame Settings**, the button's actual name in the pause menu, instead of "Session Settings".
+- **Settings menu name:** the README and mod page now point to **Mod Savegame Settings**, the button's actual name in the pause menu, instead of "Session Settings".
 
 ## Install
 
