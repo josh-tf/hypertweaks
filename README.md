@@ -4,7 +4,7 @@
 
 [![Get it on ficsit.app](https://img.shields.io/badge/Get%20it%20on-ficsit.app-f28a1e?style=for-the-badge)](https://ficsit.app/mod/Hypertweaks)
 
-An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod with quality of life tweaks in one place: a bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM and craft bench, taller conveyor lifts, longer belts, pipes, rails and power lines, belts and pipes without supports, longer days, faster movement, higher jumps, bigger mass dismantles, a stronger chainsaw and resource node purity. Each has its own setting, kept in each save, and they are all off until you change one.
+An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod with optional quality of life settings: a bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM and craft bench, taller conveyor lifts, longer belts, pipes, rails and power lines, belts and pipes without supports, longer days, faster movement, higher jumps, bigger mass dismantles, a stronger chainsaw and resource node purity. Each has its own setting, kept in each save, and they are all off until you change one.
 
 Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers. In beta.
 
@@ -69,6 +69,8 @@ The translations are AI-made, so some lines may sound wrong. Fixes and new langu
 - **By email:** send the English line and your better version to `satisfactory (at) josh.tf`.
 
 ## See also
+
+Hypertweaks is part of **[the Hyper series](https://github.com/josh-tf/hyper-series)**. That page shows all the mods and how they work together.
 
 - **[Hyperbelt](https://ficsit.app/mod/Hyperbelt)** ([GitHub](https://github.com/josh-tf/hyperbelt)): six tiers of belt and lift plus the Flux, up to 240,000 items a minute.
 - **[Hyperpipes](https://ficsit.app/mod/Hyperpipes)** ([GitHub](https://github.com/josh-tf/hyperpipes)): six tiers of pipe plus the Flux, up to 60,000 m³ of fluid a minute.
