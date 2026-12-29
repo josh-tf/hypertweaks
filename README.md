@@ -59,6 +59,13 @@ Settings apply straight away, except:
 
 Use the same mod version on host and clients, and keep a backup of saves you test with. Clients follow the host's settings.
 
+## Works with
+
+None of these are needed, but they work well together:
+
+- **[Hyperbelt](https://github.com/josh-tf/hyperbelt)**: longer belts and lifts, and belts without poles, work with Hyperbelts and Hyperlifts too.
+- **[Hyperpipes](https://github.com/josh-tf/hyperpipes)**: longer pipes, and pipes without supports, work with Hyperpipes too.
+
 ## Help translate
 
 Versions after 0.3.1 follow your game's language. Hypertweaks comes in English, German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Ukrainian, Japanese, Korean, and Simplified and Traditional Chinese.
