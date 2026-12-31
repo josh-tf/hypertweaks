@@ -4,7 +4,7 @@
 
 [![Get it on ficsit.app](https://img.shields.io/badge/Get%20it%20on-ficsit.app-f28a1e?style=for-the-badge)](https://ficsit.app/mod/Hypertweaks)
 
-An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod with optional quality of life settings: a bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM and craft bench, taller conveyor lifts, longer belts, pipes, rails and power lines, belts and pipes without supports, longer days, faster movement, higher jumps, bigger mass dismantles, a stronger chainsaw and resource node purity. Each has its own setting, kept in each save, and they are all off until you change one.
+An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod with optional quality of life settings: a bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM and craft bench, taller conveyor lifts, longer belts, pipes, rails and power lines, belts and pipes without supports, longer days, faster movement, higher jumps, bigger mass dismantles, a stronger chainsaw, longer reach, less radiation damage, faster plant regrowth and resource node purity, plus commands for the time and weather. Each has its own setting, kept in each save, and they are all off until you change one.
 
 Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers. In beta.
 
@@ -42,6 +42,10 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 | Chainsaw clearing radius (%) | 100 to 1,000 | 100 | How far around a tree the chainsaw also clears plants. |
 | Chainsaw cutting time (%) | 0 to 100 | 100 | How long a tree takes to cut down. 0 is almost instant. |
 | Chainsaw burns any fuel | off or on | off | When its own fuel runs out, the chainsaw burns any other solid or packaged fuel you carry, the weakest first. Never nuclear fuel rods. |
+| Reach (%) | 100 to 500 | 100 | How far away you can use, open and pick up things. Building and dismantling don't change. |
+| Radiation damage (%) | 0 to 100 | 100 | Damage you take from radiation. 0 is none. |
+| Plant regrowth time (%) | 0 to 100 | 100 | How long berries, nuts, mushrooms and other plants you pick take to grow back. 0 is the next day. No days pass while the time is locked. |
+| Health after dying (%) | 0 to 100 | 0 | How much health you come back with. Below the game's own amount it changes nothing. Being revived by another player doesn't change. |
 
 Settings apply straight away, except:
 
@@ -58,6 +62,22 @@ Settings apply straight away, except:
 [Report a problem](https://github.com/josh-tf/hypertweaks/issues)
 
 Use the same mod version on host and clients, and keep a backup of saves you test with. Clients follow the host's settings.
+
+## Set the time and weather
+
+Type `/time` or `/weather` in the chat to open a small window: pick a time with the slider or the Dawn, Noon, Dusk and Midnight buttons, and lock it to stop the clock there. Pick a weather and it stays until you pick Automatic. It works in single player and on dedicated servers, and everyone on the server sees the change.
+
+| Command | What it does |
+| --- | --- |
+| `/time` | Opens the window. |
+| `/time 19:30` | Sets the time straight away. `/time 7` works too. |
+| `/time lock` | Stops the time. Day and night length do nothing while it's locked. |
+| `/time unlock` | Starts it again. |
+| `/weather` | Opens the same window. |
+| `/weather clear` | Changes the weather and holds it. Also `overcast`, `rain` and `storm`. |
+| `/weather auto` | Lets the game change the weather again. |
+
+The time lock and the weather are kept in the save. Every player can use them, as with the settings. To turn the commands off on a server, add both `"Hypertweaks:time"` and `"Hypertweaks:weather"` to `disabledChatCommands` in `FactoryGame/Configs/SML.cfg`.
 
 ## Works with
 
@@ -94,7 +114,7 @@ Hypertweaks is part of **[the Hyper series](https://github.com/josh-tf/hyper-ser
 bash scripts/build.sh
 ```
 
-`scripts/self-test.sh` builds a version for the Linux dedicated server that checks every setting in the game 20 seconds after a save loads, and logs `SELFTEST pass` or `FAIL` lines. Never ship that build.
+`scripts/self-test.sh` builds a version for the Linux dedicated server that checks every setting, the time lock and the weather in the game 20 seconds after a save loads, and logs `SELFTEST pass` or `FAIL` lines. Never ship that build.
 
 The banner and logo in `docs/media` come from `scripts/make-media.py` (renders, Blender 4.3) and `node scripts/make-banner.mjs` (layout). `scripts/make-icon.py` draws the mod icon.
 

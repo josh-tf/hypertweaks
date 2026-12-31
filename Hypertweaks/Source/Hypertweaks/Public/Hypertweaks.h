@@ -1,10 +1,13 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Command/ChatCommandInstance.h"
+#include "FGRemoteCallObject.h"
 #include "FGSaveInterface.h"
 #include "Module/GameInstanceModule.h"
 #include "Module/GameWorldModule.h"
 #include "Settings/FGUserSettingCategory.h"
 #include "Subsystem/ModSubsystem.h"
+#include "UI/FGInteractWidget.h"
 #include "Hypertweaks.generated.h"
 
 /** Heading of the per-save settings (pause menu > Mod Savegame Settings). */
@@ -21,7 +24,7 @@ class HYPERTWEAKS_API UHypertweaksGameInstanceModule : public UGameInstanceModul
 {
     GENERATED_BODY()
   public:
-    UHypertweaksGameInstanceModule() { bRootModule = true; }
+    UHypertweaksGameInstanceModule();
     virtual void DispatchLifecycleEvent(ELifecyclePhase Phase) override;
 };
 
@@ -31,6 +34,17 @@ class HYPERTWEAKS_API UHypertweaksWorldModule : public UGameWorldModule
     GENERATED_BODY()
   public:
     UHypertweaksWorldModule();
+};
+
+/** The weathers you can hold. Auto: the game's own changing weather. Kept in saves, so add new ones at the end. */
+UENUM()
+enum class EHypertweaksWeather : uint8
+{
+    Auto,
+    Clear,
+    Overcast,
+    Rain,
+    Storm,
 };
 
 /** Applies this save's settings when it loads and when one changes, and sends them to clients. Never ticks. */
@@ -46,6 +60,18 @@ class HYPERTWEAKS_API AHypertweaksSubsystem : public AModSubsystem, public IFGSa
     virtual bool ShouldSave_Implementation() const override { return true; }
     /** Server: gives Player the slots it should have. Only ever removes empty ones. True if it has none left over. */
     bool FitSlots(class AFGCharacterPlayer *Player);
+    /** Server: sets the time of day for everyone, 0 to 24. */
+    void SetTime(float Hours);
+    /** Server: stops the time of day, or starts it again. */
+    void LockTime(bool bLock);
+    /** Server: "7", "19:30", "lock" or "unlock". False if it's none of those. */
+    bool TimeCommand(const FString &Text);
+    bool IsTimeLocked() const { return bTimeLocked; }
+    /** Server: changes the weather for everyone and holds it, or lets the game change it again. */
+    void SetWeather(EHypertweaksWeather NewWeather);
+    /** Server: "auto", "clear", "overcast", "rain" or "storm". False if it's none of those. */
+    bool WeatherCommand(const FString &Text);
+    EHypertweaksWeather HeldWeather() const { return Weather; }
 
   private:
     friend struct FHypertweaksSelfTest;
@@ -62,12 +88,94 @@ class HYPERTWEAKS_API AHypertweaksSubsystem : public AModSubsystem, public IFGSa
     FTimerHandle SettingsTimer;
     /** The day or night length isn't the game's own. */
     bool bTimeChanged = false;
+    /** Plants don't take the game's own time to grow back. */
+    bool bRegrowthChanged = false;
     /** This save's settings, in ESetting order. */
     UPROPERTY(ReplicatedUsing = OnRep_Settings)
     TArray<float> Settings;
     /** We have added inventory slots in this save and not all are gone: only then may any be removed. */
     UPROPERTY(SaveGame)
     bool bSlotsAdded = false;
+    /** The time of day stands still. The time itself is in the game's own save data. */
+    UPROPERTY(SaveGame, Replicated)
+    bool bTimeLocked = false;
+    UPROPERTY(SaveGame, Replicated)
+    EHypertweaksWeather Weather = EHypertweaksWeather::Auto;
     /** What the map gave each node whose purity we changed. */
     TMap<TWeakObjectPtr<class AFGResourceNode>, uint8> MapPurity;
+};
+
+/** /time: opens the time window, or takes the new time, "lock" or "unlock" straight away. Runs on the server. */
+UCLASS()
+class HYPERTWEAKS_API AHypertweaksTimeCommand : public AChatCommandInstance
+{
+    GENERATED_BODY()
+  public:
+    AHypertweaksTimeCommand();
+    virtual EExecutionStatus ExecuteCommand_Implementation(UCommandSender *Sender, const TArray<FString> &Arguments, const FString &Label) override;
+
+  protected:
+    virtual bool Run(AHypertweaksSubsystem *Subsystem, const FString &Text) { return Subsystem->TimeCommand(Text); }
+};
+
+/** /weather: opens the same window, or takes the new weather straight away. */
+UCLASS()
+class HYPERTWEAKS_API AHypertweaksWeatherCommand : public AHypertweaksTimeCommand
+{
+    GENERATED_BODY()
+  public:
+    AHypertweaksWeatherCommand();
+
+  protected:
+    virtual bool Run(AHypertweaksSubsystem *Subsystem, const FString &Text) override { return Subsystem->WeatherCommand(Text); }
+};
+
+/** What the time window asks of the server. Anyone may, as with the settings: SML lets every player change those. */
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksRemoteCallObject : public UFGRemoteCallObject
+{
+    GENERATED_BODY()
+  public:
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
+    UFUNCTION(Client, Reliable)
+    void Client_OpenTime(AHypertweaksSubsystem *Subsystem);
+    UFUNCTION(Server, Reliable)
+    void Server_SetTime(AHypertweaksSubsystem *Subsystem, float Hours);
+    UFUNCTION(Server, Reliable)
+    void Server_LockTime(AHypertweaksSubsystem *Subsystem, bool bLock);
+    UFUNCTION(Server, Reliable)
+    void Server_SetWeather(AHypertweaksSubsystem *Subsystem, EHypertweaksWeather Weather);
+
+  private:
+    UPROPERTY(Replicated)
+    bool mForceNetField_UHypertweaksRemoteCallObject = false;
+};
+
+/** The time window, in Slate with the look of the other Hyper mods' windows. mInteractObject is the subsystem. */
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksTimeWindow : public UFGInteractWidget
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksTimeWindow(const FObjectInitializer &ObjectInitializer);
+    virtual TSharedRef<SWidget> RebuildWidget() override;
+    virtual void NativeConstruct() override;
+    virtual void NativeTick(const FGeometry &Geometry, float DeltaSeconds) override;
+    virtual FReply NativeOnPreviewKeyDown(const FGeometry &Geometry, const FKeyEvent &Key) override;
+    virtual void OnEscapePressed_Implementation() override { Close(); }
+    virtual void ReleaseSlateResources(bool ReleaseChildren) override;
+
+  private:
+    AHypertweaksSubsystem *Subsystem() const { return Cast<AHypertweaksSubsystem>(mInteractObject); }
+    UHypertweaksRemoteCallObject *Remote() const;
+    /** The game's time, or the one just picked until the server's answer has had time to arrive. */
+    float Hours() const;
+    void Pick(float NewHours);
+    FReply Close();
+    TSharedPtr<class SBox> ContentRoot;
+    float Picked = 0.f;
+    double PickedAt = -1.;
+    double SentAt = -1.;
+    bool bUnsent = false;
+    bool bClosing = false;
 };

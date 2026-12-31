@@ -171,6 +171,26 @@ msgid "Gives every resource node, well and geyser the same purity, in saves you 
 msgstr "Dà la stessa purezza a tutti i giacimenti, pozzi di risorse e geyser, anche nelle partite già iniziate. I giacimenti la cui purezza è stata cambiata dalle impostazioni del gioco alla creazione della partita la mantengono."
 
 #: Hypertweaks.cpp
+msgctxt "Hypertweaks,RadiationName"
+msgid "Radiation damage (%)"
+msgstr "Danni da radiazioni (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,RadiationTip"
+msgid "Damage players take from radiation. 100 is the game's own, 0 is none."
+msgstr "Danni che i giocatori subiscono dalle radiazioni. 100 è il valore normale del gioco, 0 è nessuno."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ReachName"
+msgid "Reach (%)"
+msgstr "Portata (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ReachTip"
+msgid "How far away you can use, open and pick up things. 100 is the game's own reach. Building and dismantling don't change."
+msgstr "Da quale distanza si possono usare, aprire e raccogliere le cose. 100 è la portata normale del gioco. Costruzione e smantellamento non cambiano."
+
+#: Hypertweaks.cpp
 msgctxt "Hypertweaks,RegenName"
 msgid "Health regeneration speed (%)"
 msgstr "Velocità di rigenerazione della salute (%)"
@@ -181,6 +201,16 @@ msgid "How fast players heal by themselves. 100 is the game's own speed."
 msgstr "Quanto velocemente i giocatori si curano da soli. 100 è la velocità del gioco."
 
 #: Hypertweaks.cpp
+msgctxt "Hypertweaks,RegrowthName"
+msgid "Plant regrowth time (%)"
+msgstr "Tempo di ricrescita delle piante (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,RegrowthTip"
+msgid "How long berries, nuts, mushrooms and other plants you pick take to grow back. 100 is the game's own time, 0 is the next day. No days pass while the time is locked."
+msgstr "Quanto impiegano a ricrescere bacche, noci, funghi e altre piante raccolte. 100 è il tempo normale del gioco, 0 è il giorno successivo. I giorni non passano mentre l'ora è bloccata."
+
+#: Hypertweaks.cpp
 msgctxt "Hypertweaks,ResearchName"
 msgid "MAM research time (%)"
 msgstr "Tempo di ricerca del M.A.M. (%)"
@@ -189,6 +219,16 @@ msgstr "Tempo di ricerca del M.A.M. (%)"
 msgctxt "Hypertweaks,ResearchTip"
 msgid "How long research in the MAM takes, hard drives included. 100 is the game's own time, 0 is instant. Applies to research you start afterwards."
 msgstr "Durata delle ricerche nel M.A.M., dischi rigidi inclusi. 100 è il tempo del gioco, 0 è istantaneo. Vale per le ricerche avviate in seguito."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,RespawnName"
+msgid "Health after dying (%)"
+msgstr "Salute dopo la morte (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,RespawnTip"
+msgid "How much health players come back with after dying. Anything below the game's own amount changes nothing. Being revived by another player doesn't change."
+msgstr "Con quanta salute tornano i giocatori dopo la morte. Un valore inferiore a quello del gioco non cambia nulla. La rianimazione da parte di un altro giocatore non cambia."
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,SawFuelName"
@@ -285,6 +325,46 @@ msgctxt "Hypertweaks,SupportsTip"
 msgid "Placing a pipe or hypertube doesn't build or charge for the supports and wall mounts at its ends. Supports already built stay, and you can still build them on their own."
 msgstr "Posizionare una conduttura o un ipertubo non costruisce né fa pagare i supporti, anche da parete, alle sue estremità. I supporti già costruiti restano e puoi sempre costruirli a parte."
 
+#: Time.cpp
+msgctxt "Hypertweaks,TimeDawn"
+msgid "Dawn"
+msgstr "Alba"
+
+#: Time.cpp
+msgctxt "Hypertweaks,TimeDusk"
+msgid "Dusk"
+msgstr "Tramonto"
+
+#: Time.cpp
+msgctxt "Hypertweaks,TimeKeys"
+msgid "{0} or Esc closes this window"
+msgstr "{0} o Esc chiude questa finestra"
+
+#: Time.cpp
+msgctxt "Hypertweaks,TimeLock"
+msgid "Lock the time"
+msgstr "Blocca l'ora"
+
+#: Time.cpp
+msgctxt "Hypertweaks,TimeMidnight"
+msgid "Midnight"
+msgstr "Mezzanotte"
+
+#: Time.cpp
+msgctxt "Hypertweaks,TimeNoon"
+msgid "Noon"
+msgstr "Mezzogiorno"
+
+#: Time.cpp
+msgctxt "Hypertweaks,TimeUnlock"
+msgid "Time is locked. Click to unlock"
+msgstr "Ora bloccata. Fai clic per sbloccarla"
+
+#: Time.cpp
+msgctxt "Hypertweaks,TimeUsage"
+msgid "/time - Open the time of day window. Or: /time 12:00, /time lock, /time unlock"
+msgstr "/time - Apre la finestra dell'ora del giorno. Oppure: /time 12:00, /time lock, /time unlock"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,WaitName"
 msgid "Healing wait after damage (%)"
@@ -294,6 +374,46 @@ msgstr "Attesa della guarigione dopo i danni (%)"
 msgctxt "Hypertweaks,WaitTip"
 msgid "How long healing pauses after you take damage. 100 is the game's own wait, 0 is none."
 msgstr "Per quanto tempo la guarigione si interrompe dopo aver subito danni. 100 è l'attesa del gioco, 0 la elimina."
+
+#: Time.cpp
+msgctxt "Hypertweaks,WeatherAuto"
+msgid "Automatic"
+msgstr "Automatico"
+
+#: Time.cpp
+msgctxt "Hypertweaks,WeatherClear"
+msgid "Clear"
+msgstr "Sereno"
+
+#: Time.cpp
+msgctxt "Hypertweaks,WeatherLabel"
+msgid "Weather, held until you pick Automatic"
+msgstr "Meteo, mantenuto finché non scegli Automatico"
+
+#: Time.cpp
+msgctxt "Hypertweaks,WeatherOvercast"
+msgid "Overcast"
+msgstr "Coperto"
+
+#: Time.cpp
+msgctxt "Hypertweaks,WeatherRain"
+msgid "Rain"
+msgstr "Pioggia"
+
+#: Time.cpp
+msgctxt "Hypertweaks,WeatherStorm"
+msgid "Storm"
+msgstr "Temporale"
+
+#: Time.cpp
+msgctxt "Hypertweaks,WeatherUsage"
+msgid "/weather - Open the time and weather window. Or: /weather clear, overcast, rain, storm or auto"
+msgstr "/weather - Apre la finestra di ora e meteo. Oppure: /weather clear, overcast, rain, storm, auto"
+
+#: Time.cpp
+msgctxt "Hypertweaks,WindowTitle"
+msgid "Time and weather"
+msgstr "Ora e meteo"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,WireName"

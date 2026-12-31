@@ -11,6 +11,7 @@
 #include "FGDismantleModeDescriptor.h"
 #include "FGHealthComponent.h"
 #include "FGInventoryComponent.h"
+#include "FGItemPickup.h"
 #include "FGPowerConnectionComponent.h"
 #include "FGSchematic.h"
 #include "FGTimeSubsystem.h"
@@ -39,13 +40,15 @@
 #if HYPERTWEAKS_SELFTEST
 #include "Components/SplineComponent.h"
 #include "FGConstructDisqualifier.h"
+#include "FGPlayerController.h"
+#include "FGRadiationSettings.h"
 #include "Hologram/FGPoleHologram.h"
 #endif
 
 DEFINE_LOG_CATEGORY(LogHypertweaks);
 IMPLEMENT_MODULE(FDefaultGameModuleImpl, Hypertweaks)
 
-float CurrentSettings[SettingCount] = {0.f, 1.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 0.f, 100.f, 100.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f};
+float CurrentSettings[SettingCount] = {0.f, 1.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 0.f, 100.f, 100.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 100.f, 100.f, 100.f, 0.f};
 
 // The dismantle tool reads its limit from its mode's class when it switches to that mode.
 static void ApplyDismantleLimit()
@@ -157,6 +160,26 @@ class FHypertweaksAccess
             return FIntPoint(-4, Cost); // the wrong preview
         return FIntPoint(Poles == 0 ? Beside : -2, Cost); // -2: a pole was left switched off
     }
+    static FIntPoint GrowDays(const AFGItemPickup *Plant) { return FIntPoint(Plant->mRespawnTimeInDays, Plant->mGrowTimeInDays); }
+    static float ReachWithoutCamera(const AFGCharacterPlayer *Player) { return Player->mUseDistance; }
+    static float RespawnFactor(const UFGHealthComponent *Health) { return Health->mRespawnHealthFactor; }
+    static void DieAndRespawn(AFGCharacterPlayer *Player, AFGPlayerController *Controller)
+    {
+        Controller->UnPossess();
+        Player->GetHealthComponent()->Kill();
+        Controller->mRespawningFromDeath = true;
+        Controller->Possess(Player);
+    }
+    // Five seconds of the strongest radiation. Returns the health it took.
+    static float Radiate(AFGCharacterPlayer *Player)
+    {
+        Player->GetHealthComponent()->ResetHealth();
+        Player->mRadiationCounter = 0.f;
+        const float Before = Player->GetHealthComponent()->GetCurrentHealth();
+        for (int32 Tick = 0; Tick < 50; ++Tick)
+            Player->ReceiveRadiation_Implementation(1.f, 0.1f, FVector::ForwardVector, GetDefault<UFGRadiationSettings>()->mRadiationDamageType.LoadSynchronous());
+        return Before - Player->GetHealthComponent()->GetCurrentHealth();
+    }
     static void ForgetDamage(AFGCharacterPlayer *Player) { Player->mLastDamageTakenTime = -1000.f; }
     static void JustHurt(AFGCharacterPlayer *Player) { Player->mLastDamageTakenTime = Player->GetWorld()->GetTimeSeconds() - 0.1f; }
     static FString HealingCurve(const AFGCharacterPlayer *Player)
@@ -230,6 +253,23 @@ class FHypertweaksAccess
     static void RaiseLift(AFGConveyorLiftHologram *Lift) { Lift->mMaximumHeight = FMath::Max(Lift->mMaximumHeight, CurrentSettings[LiftHeight] * 100.f); }
 
     static void Raise(float &Cap, ESetting Metres) { Cap = FMath::Max(Cap, CurrentSettings[Metres] * 100.f); }
+
+    // The values the game reads whenever it looks for something to use, and whenever radiation hurts.
+    static void SetReachAndRadiation(AFGCharacterPlayer *Player)
+    {
+        const auto *Own = Player->GetClass()->GetDefaultObject<AFGCharacterPlayer>();
+        Player->mUseDistance = Own->mUseDistance * CurrentSettings[Reach] / 100.f;
+        Player->mRadiationDamagePerInterval = Own->mRadiationDamagePerInterval * CurrentSettings[RadiationDamage] / 100.f;
+    }
+
+    // The game counts whole days, and takes 0 for a plant that never grows back.
+    static void SetRegrowth(AFGItemPickup *Plant)
+    {
+        const auto *Own = Plant->GetClass()->GetDefaultObject<AFGItemPickup>();
+        const auto Days = [](int32 OwnDays) { return OwnDays > 0 ? FMath::Max(FMath::RoundToInt32(OwnDays * CurrentSettings[Regrowth] / 100.f), 1) : OwnDays; };
+        Plant->mRespawnTimeInDays = Days(Own->mRespawnTimeInDays);
+        Plant->mGrowTimeInDays = Days(Own->mGrowTimeInDays);
+    }
 
     // Multiplies what is there, so whatever else changes a player's speeds (equipment, other mods) still counts.
     static void ScaleSpeeds(AFGCharacterPlayer *Player)
@@ -371,9 +411,22 @@ class FHypertweaksAccess
         // Every machine with the chainsaw in hand: the player's own times the cut, the host clears the plants.
         SUBSCRIBE_METHOD_VIRTUAL(AFGChainsaw::Tick, GetMutableDefault<AFGChainsaw>(), [](auto &, AFGChainsaw *Saw, float) { TuneChainsaw(Saw); });
         SUBSCRIBE_METHOD_VIRTUAL(AFGHoverPack::Tick, GetMutableDefault<AFGHoverPack>(), [](auto &, AFGHoverPack *Pack, float) { TuneHoverPack(Pack); });
+        // The host gives a player who died their health back in here. Only for that long: the game writes the value to the save.
+        SUBSCRIBE_METHOD_VIRTUAL(AFGCharacterPlayer::PossessedBy, GetMutableDefault<AFGCharacterPlayer>(), [](auto &Scope, AFGCharacterPlayer *Player, AController *Controller) {
+            if (UFGHealthComponent *Health = Player->GetHealthComponent())
+            {
+                const TGuardValue<float> Share(Health->mRespawnHealthFactor, FMath::Max(Health->mRespawnHealthFactor, CurrentSettings[RespawnHealth] / 100.f));
+                Scope(Player, Controller);
+            }
+        });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGItemPickup::BeginPlay, GetMutableDefault<AFGItemPickup>(), [](AFGItemPickup *Plant) {
+            if (CurrentSettings[Regrowth] < 100.f)
+                SetRegrowth(Plant);
+        });
         // Someone joined, respawned or was loaded with the save.
         SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGCharacterPlayer::BeginPlay, GetMutableDefault<AFGCharacterPlayer>(), [](AFGCharacterPlayer *Player) {
             ScaleSpeeds(Player);
+            SetReachAndRadiation(Player);
             if (Player->HasAuthority())
                 for (TActorIterator<AHypertweaksSubsystem> It(Player->GetWorld()); It; ++It)
                     It->FitSlots(Player);
@@ -479,6 +532,12 @@ USMLSessionSetting *MakeSetting(UObject *Outer, int32 Index, const FText &Name, 
 }
 } // namespace
 
+UHypertweaksGameInstanceModule::UHypertweaksGameInstanceModule()
+{
+    bRootModule = true;
+    RemoteCallObjects.Add(UHypertweaksRemoteCallObject::StaticClass());
+}
+
 void UHypertweaksGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
 {
     if (Phase == ELifecyclePhase::INITIALIZATION)
@@ -559,6 +618,14 @@ void UHypertweaksGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phas
                                                   "How long the chainsaw takes to cut down a tree. 100 is the game's own time, 0 is almost instant.")));
         SessionSettings.Add(MakeSetting(this, SawFuel, NSLOCTEXT("Hypertweaks", "SawFuelName", "Chainsaw burns any fuel"),
                                         NSLOCTEXT("Hypertweaks", "SawFuelTip", "When you run out of the chainsaw's own fuel it burns any other solid or packaged fuel you carry, the weakest first. It never takes nuclear fuel rods.")));
+        SessionSettings.Add(MakeSetting(this, Reach, NSLOCTEXT("Hypertweaks", "ReachName", "Reach (%)"),
+                                        NSLOCTEXT("Hypertweaks", "ReachTip", "How far away you can use, open and pick up things. 100 is the game's own reach. Building and dismantling don't change.")));
+        SessionSettings.Add(MakeSetting(this, RadiationDamage, NSLOCTEXT("Hypertweaks", "RadiationName", "Radiation damage (%)"),
+                                        NSLOCTEXT("Hypertweaks", "RadiationTip", "Damage players take from radiation. 100 is the game's own, 0 is none.")));
+        SessionSettings.Add(MakeSetting(this, Regrowth, NSLOCTEXT("Hypertweaks", "RegrowthName", "Plant regrowth time (%)"),
+                                        NSLOCTEXT("Hypertweaks", "RegrowthTip", "How long berries, nuts, mushrooms and other plants you pick take to grow back. 100 is the game's own time, 0 is the next day. No days pass while the time is locked.")));
+        SessionSettings.Add(MakeSetting(this, RespawnHealth, NSLOCTEXT("Hypertweaks", "RespawnName", "Health after dying (%)"),
+                                        NSLOCTEXT("Hypertweaks", "RespawnTip", "How much health players come back with after dying. Anything below the game's own amount changes nothing. Being revived by another player doesn't change.")));
     }
     Super::DispatchLifecycleEvent(Phase);
     if (Phase != ELifecyclePhase::INITIALIZATION)
@@ -579,6 +646,8 @@ UHypertweaksWorldModule::UHypertweaksWorldModule()
 {
     bRootModule = true;
     ModSubsystems.Add(AHypertweaksSubsystem::StaticClass());
+    mChatCommands.Add(AHypertweaksTimeCommand::StaticClass());
+    mChatCommands.Add(AHypertweaksWeatherCommand::StaticClass());
 }
 
 AHypertweaksSubsystem::AHypertweaksSubsystem()
@@ -591,6 +660,8 @@ void AHypertweaksSubsystem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AHypertweaksSubsystem, Settings);
+    DOREPLIFETIME(AHypertweaksSubsystem, bTimeLocked);
+    DOREPLIFETIME(AHypertweaksSubsystem, Weather);
 }
 
 void AHypertweaksSubsystem::BeginPlay()
@@ -604,8 +675,12 @@ void AHypertweaksSubsystem::BeginPlay()
     if (AFGUnlockSubsystem *Unlocks = AFGUnlockSubsystem::Get(this))
         Unlocks->mOnUnlockedMoreInventorySlots.AddUniqueDynamic(this, &AHypertweaksSubsystem::OnSlotsUnlocked);
     Settings = TArray<float>(CurrentSettings, SettingCount);
+    if (bTimeLocked)
+        LockTime(true);
     // Next tick: every node, miner and player loaded with the save has begun play by then.
     GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateUObject(this, &AHypertweaksSubsystem::Apply));
+    if (Weather != EHypertweaksWeather::Auto) // the sky has begun play by then too, and brought back the weather it was saved with
+        GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this] { SetWeather(Weather); }));
 #if HYPERTWEAKS_SELFTEST
     static FTimerHandle TestTimer;
     GetWorldTimerManager().SetTimer(TestTimer, FTimerDelegate::CreateWeakLambda(this, [this] { FHypertweaksSelfTest::Run(this); }), 20.f, false);
@@ -656,6 +731,10 @@ void AHypertweaksSubsystem::Apply()
             FHypertweaksAccess::SetDayAndNight(Time);
             bTimeChanged = !bOwnTime;
         }
+        if (bRegrowthChanged || CurrentSettings[Regrowth] < 100.f)
+            for (TActorIterator<AFGItemPickup> It(GetWorld()); It; ++It)
+                FHypertweaksAccess::SetRegrowth(*It);
+        bRegrowthChanged = CurrentSettings[Regrowth] < 100.f;
     }
     ApplyPurity();
     ApplySpeeds();
@@ -697,7 +776,10 @@ void AHypertweaksSubsystem::OnSlotsUnlocked(int32) { ApplySlots(); }
 void AHypertweaksSubsystem::ApplySpeeds()
 {
     for (TActorIterator<AFGCharacterPlayer> It(GetWorld()); It; ++It)
+    {
         FHypertweaksAccess::ScaleSpeeds(*It);
+        FHypertweaksAccess::SetReachAndRadiation(*It);
+    }
 }
 
 // Sets the purity the map gave each node, which the game neither saves nor replicates, so the save stays vanilla and

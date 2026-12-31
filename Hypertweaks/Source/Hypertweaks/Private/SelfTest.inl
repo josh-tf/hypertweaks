@@ -1,12 +1,14 @@
 // In-game checks for every setting, on a dedicated server with nobody on it. Test builds only: scripts/self-test.sh.
 #include "Buildables/FGBuildableResourceExtractorBase.h"
 #include "Buildables/FGBuildablePowerPole.h"
+#include "Command/ChatCommandLibrary.h"
 #include "Equipment/FGBuildGun.h"
 #include "FGBuildableSubsystem.h"
 #include "FGJumpingStilts.h"
 #include "FGPowerConnectionComponent.h"
 #include "FGRecipe.h"
 #include "FGRecipeManager.h"
+#include "FGSkySphere.h"
 #include "Resources/FGEquipmentDescriptor.h"
 #include "Hologram/FGHologram.h"
 
@@ -88,6 +90,27 @@ struct FHypertweaksSelfTest
         Check(With.X == 2 && Without.X == 0 && Without.Y > 0 && Without.Y < With.Y,
               FString::Printf(TEXT("%s builds %d supports and costs %d items; without them %d and %d"), Name, With.X, With.Y, Without.X, Without.Y));
     }
+    // The weather there is, and how many weathers there are: one that ends stays for a second.
+    static FString Sky(AHypertweaksSubsystem *Mod)
+    {
+        TActorIterator<AFGSkySphere> It(Mod->GetWorld());
+        return It ? FString::Printf(TEXT("%s%s"), *GetNameSafe(It->CurrentWeatherReaction ? It->CurrentWeatherReaction->GetClass() : nullptr), It->bLockWeatherState ? TEXT(" held") : TEXT("")) : TEXT("no sky");
+    }
+    static int32 Weathers(UWorld *World)
+    {
+        int32 Count = 0;
+        for (TActorIterator<AFGWeatherReaction> It(World); It; ++It)
+            ++Count;
+        return Count;
+    }
+    static bool PassDay(AFGTimeOfDaySubsystem *Time)
+    {
+        const int32 Days = Time->GetPassedDays();
+        Time->SetDaySeconds(86399.f);
+        for (int32 Tick = 0; Tick < 100 && Time->GetPassedDays() == Days; ++Tick)
+            Time->Tick(0.1f);
+        return Time->GetPassedDays() == Days + 1;
+    }
     static float Heal(AFGCharacterPlayer *Player, float Seconds)
     {
         const float Before = Player->GetHealthComponent()->GetCurrentHealth();
@@ -105,8 +128,31 @@ struct FHypertweaksSelfTest
         UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST nodes as loaded: %s"), *Purities(World));
         UClass *Plate = LoadClass<UFGItemDescriptor>(nullptr, TEXT("/Game/FactoryGame/Resource/Parts/IronPlate/Desc_IronPlate.Desc_IronPlate_C"));
         UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST iron plate stack as loaded: %d"), UFGItemDescriptor::GetStackSize(Plate));
+        // The last run left the time locked at 21:00: saved and loaded, it must still stand there 20 seconds on.
+        static bool bLeftLocked = false;
+        if (auto *Time = AFGTimeOfDaySubsystem::Get(World))
+        {
+            const float Loaded = Time->GetDaySeconds();
+            Time->Tick(1.f);
+            const float After = Time->GetDaySeconds();
+            Check(bLeftLocked ? Mod->bTimeLocked && After == Loaded && FMath::Abs(Loaded - 21.f * 3600.f) < 60.f : !Mod->bTimeLocked && After > Loaded,
+                  FString::Printf(TEXT("time as loaded: %.1f s past 21:00, locked %d, a second later %.1f s on"), Loaded - 21.f * 3600.f, Mod->bTimeLocked, After - Loaded));
+        }
+        const FString Loaded = Sky(Mod);
+        Check(Weathers(World) == 1 && (bLeftLocked ? Loaded == TEXT("BP_Weather_Rain_Medium_C held") : !Loaded.EndsWith(TEXT("held"))),
+              FString::Printf(TEXT("weather as loaded: %s, %d in the world"), *Loaded, Weathers(World)));
+        int32 Growing = 0, Early = 0;
+        for (TActorIterator<AFGItemPickup> It(World); It; ++It)
+            if (const int32 Own = It->GetClass()->GetDefaultObject<AFGItemPickup>()->GetRespawnTimeInDays(); Own > 0)
+            {
+                ++Growing;
+                Early += It->GetRespawnTimeInDays() != FMath::Max(FMath::RoundToInt32(Own * CurrentSettings[Regrowth] / 100.f), 1);
+            }
+        Check(Growing > 0 && Early == 0, FString::Printf(TEXT("plants as loaded: %d that grow back, %d not at the setting's %.0f%%"), Growing, Early, CurrentSettings[Regrowth]));
         for (int32 Index = 0; Index < SettingCount; ++Index)
             CurrentSettings[Index] = SettingInfo[Index].Default;
+        Mod->SetWeather(EHypertweaksWeather::Auto);
+        Mod->LockTime(false);
         Mod->Apply();
 
         // Nodes and miners
@@ -237,6 +283,55 @@ struct FHypertweaksSelfTest
             const float NoWait = Heal(Player, 0.1f);
             Check(Waiting == 0.f && NoWait > 0.f, FString::Printf(TEXT("just hurt: heals %.3f, with no wait %.3f"), Waiting, NoWait));
             CurrentSettings[RegenSlowdown] = CurrentSettings[RegenWait] = 100.f;
+
+            // The game adds how far the camera is behind the player, which the setting leaves alone.
+            const float OwnReach = Player->GetUseDistance(), Arm = FHypertweaksAccess::ReachWithoutCamera(Player);
+            Set(Mod, Reach, 300.f);
+            const float Far3 = Player->GetUseDistance();
+            Set(Mod, Reach, 100.f);
+            Check(Arm > 0.f && FMath::IsNearlyEqual(Far3, OwnReach + Arm * 2.f, 1.f) && Player->GetUseDistance() == OwnReach, FString::Printf(TEXT("reach %.0f cm (%.0f without the camera), at 300%% %.0f, off again %.0f"), OwnReach, Arm, Far3, Player->GetUseDistance()));
+
+            const float Rays = FHypertweaksAccess::Radiate(Player);
+            Set(Mod, RadiationDamage, 50.f);
+            const float HalfRays = FHypertweaksAccess::Radiate(Player);
+            Set(Mod, RadiationDamage, 0.f);
+            const float NoRays = FHypertweaksAccess::Radiate(Player);
+            Set(Mod, RadiationDamage, 100.f);
+            Check(Rays > 0.f && FMath::IsNearlyEqual(HalfRays, Rays / 2.f, Rays * 0.01f) && NoRays == 0.f, FString::Printf(TEXT("radiation takes %.1f health, at 50%% %.1f, at 0%% %.1f"), Rays, HalfRays, NoRays));
+            Health->ResetHealth();
+
+            // A plant that takes more than a day, picked by the player
+            auto *Clock = AFGTimeOfDaySubsystem::Get(World);
+            auto Plant = [&]() -> AFGItemPickup * {
+                for (TActorIterator<AFGItemPickup> It(World); It; ++It)
+                    if (!It->IsPickedUp() && !It->GetDestroyOnPickup() && It->GetItemState() == FGEItemState::ES_NORMAL && It->GetRespawnTimeInDays() > 1)
+                        return *It;
+                return nullptr;
+            };
+            const float Hour = Clock->GetDaySeconds();
+            for (const float Setting : {100.f, 0.f})
+            {
+                Set(Mod, Regrowth, 100.f);
+                AFGItemPickup *Picked = Plant();
+                Check(Picked != nullptr, TEXT("found a plant that grows back"));
+                if (!Picked)
+                    break;
+                const FIntPoint OwnDays = FHypertweaksAccess::GrowDays(Picked);
+                Set(Mod, Regrowth, Setting);
+                const FIntPoint SetDays = FHypertweaksAccess::GrowDays(Picked);
+                Picked->PickUpByCharacter(Player);
+                const bool bPicked = Picked->IsPickedUp();
+                Picked->Grow();
+                const bool bSameDay = !Picked->IsPickedUp(), bPassed = PassDay(Clock);
+                Picked->Grow();
+                Check(bPicked && !bSameDay && bPassed && !Picked->IsPickedUp() == (Setting == 0.f),
+                      FString::Printf(TEXT("%s at %.0f%%: %d days instead of %d; picked %d, back the same day %d, the next day %d"), *Picked->GetClass()->GetName(), Setting, SetDays.X, OwnDays.X, bPicked,
+                                      bSameDay, !Picked->IsPickedUp()));
+                Set(Mod, Regrowth, 100.f);
+                Check(FHypertweaksAccess::GrowDays(Picked) == OwnDays, TEXT("back to the plant's own days"));
+            }
+            Clock->SetDaySeconds(Hour);
+            Bag->Empty();
 
             // Speeds, each with its own setting, and with Blade Runners on
             UFGCharacterMovementComponent *Movement = Player->GetFGMovementComponent();
@@ -376,7 +471,54 @@ struct FHypertweaksSelfTest
                 const int32 Own = Limit(0.f), Low = Limit(10.f), High = Limit(500.f), Back = Limit(0.f);
                 Check(Own > 0 && Low == Own && High == 500 && Back == Own, FString::Printf(TEXT("mass dismantle %d, at 10 %d, at 500 %d, off again %d"), Own, Low, High, Back));
             }
+            auto *Controller = World->SpawnActor<AFGPlayerController>(World->GetAuthGameMode()->PlayerControllerClass, Always);
+            Check(Controller != nullptr, TEXT("spawned a player controller"));
+            if (Controller)
+            {
+                const float OwnFactor = FHypertweaksAccess::RespawnFactor(Health);
+                auto Back = [&](float Setting) {
+                    CurrentSettings[RespawnHealth] = Setting;
+                    FHypertweaksAccess::DieAndRespawn(Player, Controller);
+                    CurrentSettings[RespawnHealth] = 0.f;
+                    return Health->GetCurrentHealth();
+                };
+                const float OwnBack = Back(0.f), LowBack = Back(1.f), HighBack = Back(80.f), FullBack = Back(100.f);
+                Check(OwnBack > 0.f && OwnBack < Full && LowBack == OwnBack && FMath::IsNearlyEqual(HighBack, Full * 0.8f, 0.1f) && FullBack == Full && FHypertweaksAccess::RespawnFactor(Health) == OwnFactor,
+                      FString::Printf(TEXT("health after dying %.0f, at 1%% %.0f, at 80%% %.0f, at 100%% %.0f of %.0f; the saved value stays %.2f"), OwnBack, LowBack, HighBack, FullBack, Full, FHypertweaksAccess::RespawnFactor(Health)));
+                Controller->UnPossess();
+                Controller->Destroy();
+            }
             Player->Destroy();
+        }
+
+        // Weather
+        TActorIterator<AFGSkySphere> SkyActor(World);
+        Check(bool(SkyActor), TEXT("found the sky"));
+        if (SkyActor)
+        {
+            auto *Commands = AChatCommandSubsystem::Get(World);
+            Check(Commands && Cast<AHypertweaksWeatherCommand>(Commands->FindCommandByName(TEXT("weather"))), TEXT("/weather is registered"));
+            const TPair<const TCHAR *, const TCHAR *> Kinds[] = {{TEXT("clear"), TEXT("BP_Weather_Clear_C held")}, {TEXT("overcast"), TEXT("BP_Weather_Overcast_C held")},
+                                                                {TEXT("rain"), TEXT("BP_Weather_Rain_Medium_C held")}, {TEXT("storm"), TEXT("BP_Weather_Thunderstorm_C held")}};
+            for (const auto &[Text, Want] : Kinds)
+            {
+                const bool bTaken = Mod->WeatherCommand(Text);
+                const AFGWeatherReaction *Now = SkyActor->CurrentWeatherReaction;
+                SkyActor->mTimeUntilNextWeatherState = 0.f; // the game would change it now
+                SkyActor->Tick(1.f);
+                Mod->WeatherCommand(Text);
+                Check(bTaken && Sky(Mod) == Want && SkyActor->CurrentWeatherReaction == Now, FString::Printf(TEXT("/weather %s: %s, still the same one after its time is up"), Text, *Sky(Mod)));
+            }
+            int32 TakenBad = 0;
+            for (const TCHAR *Bad : {TEXT("snow"), TEXT("1"), TEXT(""), TEXT("EHypertweaksWeather_MAX"), TEXT("MAX")})
+                TakenBad += Mod->WeatherCommand(Bad);
+            Mod->SetWeather(EHypertweaksWeather(200));
+            Check(TakenBad == 0 && Mod->Weather == EHypertweaksWeather::Storm, FString::Printf(TEXT("bad weathers change nothing, %d taken"), TakenBad));
+            const AFGWeatherReaction *Held = SkyActor->CurrentWeatherReaction;
+            Mod->WeatherCommand(TEXT("auto"));
+            SkyActor->Tick(0.1f);
+            Check(Mod->Weather == EHypertweaksWeather::Auto && !SkyActor->bLockWeatherState && SkyActor->CurrentWeatherReaction != Held && SkyActor->mTimeUntilNextWeatherState > 0.f,
+                  FString::Printf(TEXT("/weather auto: the game picks %s for %.0f s"), *Sky(Mod), SkyActor->mTimeUntilNextWeatherState));
         }
 
         // HUB pod: milestones only
@@ -429,6 +571,29 @@ struct FHypertweaksSelfTest
             Set(Mod, DayLength, 100.f);
             Set(Mod, NightLength, 100.f);
             Check(Time->GetDayLength() == Day && Time->GetNightLength() == Night, TEXT("day and night back to the game's"));
+
+            // /time
+            auto *Commands = AChatCommandSubsystem::Get(World);
+            Check(Commands && Cast<AHypertweaksTimeCommand>(Commands->FindCommandByName(TEXT("time"))), TEXT("/time is registered"));
+            const auto At = [&](const TCHAR *Text) { return Mod->TimeCommand(Text) ? Time->GetTimeOfDayHours() : -1.f; };
+            const float Noon = At(TEXT("12:00")), Seven = At(TEXT("7")), Half = At(TEXT("19:30"));
+            Check(Noon == 12.f && Seven == 7.f && Half == 19.5f, FString::Printf(TEXT("/time 12:00, 7 and 19:30 set %.2f, %.2f and %.2f"), Noon, Seven, Half));
+            int32 Taken = 0;
+            for (const TCHAR *Bad : {TEXT("24:00"), TEXT("12:60"), TEXT("-1"), TEXT("noon"), TEXT("12:"), TEXT(":30"), TEXT("1:2:3"), TEXT("")})
+                Taken += Mod->TimeCommand(Bad);
+            Mod->SetTime(NAN);
+            Check(Taken == 0 && Time->GetTimeOfDayHours() == 19.5f, FString::Printf(TEXT("bad times leave the clock alone, %d taken"), Taken));
+            Time->Tick(1.f);
+            const float Running = Time->GetTimeOfDayHours();
+            Mod->TimeCommand(TEXT("lock"));
+            Time->Tick(1.f);
+            const float Locked = Time->GetTimeOfDayHours(), Moved = At(TEXT("21:00"));
+            Time->Tick(1.f);
+            const bool bStill = Mod->bTimeLocked && Time->GetTimeOfDayHours() == Moved;
+            Mod->TimeCommand(TEXT("unlock"));
+            Time->Tick(1.f);
+            Check(Running > 19.5f && Locked == Running && Moved == 21.f && bStill && !Mod->bTimeLocked && Time->GetTimeOfDayHours() > Moved,
+                  FString::Printf(TEXT("time runs to %.4f, stays there locked (%.4f), can be set to %.2f while locked, and runs on unlocked (%.4f)"), Running, Locked, Moved, Time->GetTimeOfDayHours()));
         }
 
         // Craft bench
@@ -521,6 +686,10 @@ struct FHypertweaksSelfTest
             for (AFGBuildable *Pole : Poles)
                 Pole->Destroy();
         }
+        Mod->SetTime(21.f);
+        Mod->LockTime(true);
+        Mod->SetWeather(EHypertweaksWeather::Rain);
+        bLeftLocked = true;
         UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST done, %d failed"), Failures);
     }
 };

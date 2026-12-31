@@ -32,6 +32,10 @@ enum ESetting : int32
     SawRadius,       // % of how far around a cut tree the chainsaw also clears
     SawTime,         // % of the game's time to cut a tree
     SawFuel,         // 1: the chainsaw burns other fuels when its own runs out
+    Reach,           // % of how far away the game lets you use things
+    RadiationDamage, // % of the game's
+    Regrowth,        // % of the days the game's plants take to grow back
+    RespawnHealth,   // % of full health after dying, if above the game's own
     SettingCount
 };
 
@@ -69,6 +73,10 @@ constexpr FSettingInfo SettingInfo[SettingCount] = {
     {TEXT("Hypertweaks.SawRadius"), 100.f, 100.f, 1000.f},
     {TEXT("Hypertweaks.SawTime"), 100.f, 0.f, 100.f},
     {TEXT("Hypertweaks.SawFuel"), 0.f, 0.f, 1.f},
+    {TEXT("Hypertweaks.Reach"), 100.f, 100.f, 500.f},
+    {TEXT("Hypertweaks.RadiationDamage"), 100.f, 0.f, 100.f},
+    {TEXT("Hypertweaks.Regrowth"), 100.f, 0.f, 100.f},
+    {TEXT("Hypertweaks.RespawnHealth"), 0.f, 0.f, 100.f},
 };
 
 extern float CurrentSettings[SettingCount];

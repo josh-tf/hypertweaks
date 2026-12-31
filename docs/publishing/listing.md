@@ -1,11 +1,11 @@
 <!-- ficsit.app listing for Hypertweaks. Short description (max 128 characters):
-Bigger inventory and stacks, longer belts and power lines, faster crafting and movement, and more. All off by default.
+Bigger inventory and stacks, longer belts, faster crafting and movement, time and weather, and more. All off by default.
 -->
 <img alt="Hypertweaks" src="https://raw.githubusercontent.com/josh-tf/hypertweaks/main/docs/media/banner.png" width="860">
 
 **Quality of life tweaks in one mod, all off until you change one.**
 
-27 settings for your inventory, health, building, movement and more. Use one or use them all: each is kept in the save, and the host's settings apply to everyone.
+31 settings for your inventory, health, building, movement and more, plus chat commands for the time and weather. Use one or use them all: each is kept in the save, and the host's settings apply to everyone.
 
 ## Quick start
 
@@ -14,7 +14,7 @@ Bigger inventory and stacks, longer belts and power lines, faster crafting and m
 
 ## Settings
 
-Until you change it, a percentage is 100 and everything else is 0, 1 or off, which is the game as it comes.
+Until you change it, a percentage is 100 (0 for health after dying) and everything else is 0, 1 or off, which is the game as it comes.
 
 ### Inventory
 
@@ -31,6 +31,8 @@ Until you change it, a percentage is 100 and everything else is 0, 1 or off, whi
 | **Health regeneration speed** | 100 to 2,000% | How fast you heal by yourself. |
 | **Healing slowdown** | 0 to 100% | The game heals you slower as you near full health. 0 keeps the fastest rate. |
 | **Healing wait after damage** | 0 to 100% | 0 is no wait. |
+| **Radiation damage** | 0 to 100% | 0 is none. |
+| **Health after dying** | 0 to 100% | How much health you come back with. The game gives you 30%; a lower number changes nothing. |
 
 ### Progress
 
@@ -54,7 +56,7 @@ Until you change it, a percentage is 100 and everything else is 0, 1 or off, whi
 
 These lengths and limits only ever raise the game's own; a lower number changes nothing.
 
-### Movement
+### Movement and reach
 
 | Setting | Range | What it does |
 | --- | --- | --- |
@@ -63,6 +65,7 @@ These lengths and limits only ever raise the game's own; a lower number changes 
 | **Ladder speed** | 100 to 500% | |
 | **Zipline speed** | 100 to 500% | |
 | **Flying speed** | 100 to 500% | Hoverpacks and the game's flight mode, not jetpacks. |
+| **Reach** | 100 to 500% | How far away you can use, open and pick up things. Building and dismantling don't change. |
 
 ### World
 
@@ -71,6 +74,7 @@ These lengths and limits only ever raise the game's own; a lower number changes 
 | **Resource node purity** | as on the map, all impure, all normal or all pure | Every node, well and geyser, in saves you have already started too. |
 | **Day length** | 10 to 1,000% | |
 | **Night length** | 0 to 1,000% | 0 passes in about 3 seconds. |
+| **Plant regrowth time** | 0 to 100% | For berries, nuts, mushrooms and other plants you pick. 0 is the next day. |
 
 ### Chainsaw
 
@@ -79,6 +83,19 @@ These lengths and limits only ever raise the game's own; a lower number changes 
 | **Clearing radius** | 100 to 1,000% | How far around a tree it also clears plants. |
 | **Cutting time** | 0 to 100% | 0 is almost instant. |
 | **Burns any fuel** | off or on | When its own fuel runs out, it burns any other solid or packaged fuel you carry, weakest first. Never nuclear fuel rods. |
+
+## Time and weather
+
+Type `/time` or `/weather` in the chat to open a small window. Set the time and lock it there, or pick a weather, which stays until you pick Automatic.
+
+| Command | What it does |
+| --- | --- |
+| `/time 19:30` | Sets the time straight away. |
+| `/time lock`, `/time unlock` | Stops the time, or starts it again. |
+| `/weather clear` | Holds that weather. Also `overcast`, `rain` and `storm`. |
+| `/weather auto` | Lets the game change the weather again. |
+
+Both are kept in the save and apply to everyone, and any player can change them. While the time is locked no days pass, so plants don't grow back. To turn the commands off on a server, add `"Hypertweaks:time"` and `"Hypertweaks:weather"` to `disabledChatCommands` in `FactoryGame/Configs/SML.cfg`.
 
 ## Good to know
 
