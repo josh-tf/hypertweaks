@@ -326,6 +326,11 @@ msgid "Placing a pipe or hypertube doesn't build or charge for the supports and 
 msgstr "Posizionare una conduttura o un ipertubo non costruisce né fa pagare i supporti, anche da parete, alle sue estremità. I supporti già costruiti restano e puoi sempre costruirli a parte."
 
 #: Time.cpp
+msgctxt "Hypertweaks,TimeClose"
+msgid "Close"
+msgstr "Chiudi"
+
+#: Time.cpp
 msgctxt "Hypertweaks,TimeDawn"
 msgid "Dawn"
 msgstr "Alba"

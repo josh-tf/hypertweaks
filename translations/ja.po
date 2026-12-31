@@ -326,6 +326,11 @@ msgid "Placing a pipe or hypertube doesn't build or charge for the supports and 
 msgstr "パイプやハイパーチューブの設置時に、両端の支柱や壁用支柱が建設されず、コストもかからない。建設済みの支柱は残り、支柱単体での建設も引き続き可能。"
 
 #: Time.cpp
+msgctxt "Hypertweaks,TimeClose"
+msgid "Close"
+msgstr "閉じる"
+
+#: Time.cpp
 msgctxt "Hypertweaks,TimeDawn"
 msgid "Dawn"
 msgstr "夜明け"

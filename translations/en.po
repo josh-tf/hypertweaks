@@ -326,6 +326,11 @@ msgid "Placing a pipe or hypertube doesn't build or charge for the supports and 
 msgstr "Placing a pipe or hypertube doesn't build or charge for the supports and wall mounts at its ends. Supports already built stay, and you can still build them on their own."
 
 #: Time.cpp
+msgctxt "Hypertweaks,TimeClose"
+msgid "Close"
+msgstr "Close"
+
+#: Time.cpp
 msgctxt "Hypertweaks,TimeDawn"
 msgid "Dawn"
 msgstr "Dawn"
