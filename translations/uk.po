@@ -326,6 +326,11 @@ msgid "Placing a pipe or hypertube doesn't build or charge for the supports and 
 msgstr "Під час прокладання труби або гіпертруби на її кінцях не будуються звичайні та настінні опори, і ресурси на них не витрачаються. Збудовані опори лишаються, і їх, як і раніше, можна будувати окремо."
 
 #: Time.cpp
+msgctxt "Hypertweaks,TimeClose"
+msgid "Close"
+msgstr "Закрити"
+
+#: Time.cpp
 msgctxt "Hypertweaks,TimeDawn"
 msgid "Dawn"
 msgstr "Світанок"

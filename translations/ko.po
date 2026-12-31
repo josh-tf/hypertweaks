@@ -326,6 +326,11 @@ msgid "Placing a pipe or hypertube doesn't build or charge for the supports and 
 msgstr "파이프나 하이퍼튜브를 설치할 때 양 끝의 지지대와 벽 지지대를 건설하지 않으며 비용도 들지 않습니다. 이미 건설한 지지대는 유지되고, 지지대만 따로 건설할 수도 있습니다."
 
 #: Time.cpp
+msgctxt "Hypertweaks,TimeClose"
+msgid "Close"
+msgstr "닫기"
+
+#: Time.cpp
 msgctxt "Hypertweaks,TimeDawn"
 msgid "Dawn"
 msgstr "새벽"

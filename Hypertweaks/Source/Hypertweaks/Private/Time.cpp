@@ -1,5 +1,7 @@
 // The time of day and the weather: the /time and /weather commands, what they do on the server, and their window.
 #include "Brushes/SlateColorBrush.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
+#include "Rendering/DrawElements.h"
 #include "Command/CommandSender.h"
 #include "Engine/Font.h"
 #include "EngineUtils.h"
@@ -181,7 +183,7 @@ namespace
 FLinearColor Hex(const TCHAR *Value) { return FLinearColor(FColor::FromHex(Value)); }
 const FLinearColor TextPrimary = Hex(TEXT("E8E8E8")), TextMuted = Hex(TEXT("ADADAD")), Orange = Hex(TEXT("E8963C"));
 const FLinearColor TitleGrey = Hex(TEXT("3E3E3E")), Panel = Hex(TEXT("202021")), Well = Hex(TEXT("141414"));
-const FLinearColor ButtonGrey = Hex(TEXT("414141")), ButtonOrange = Hex(TEXT("AA601A"));
+const FLinearColor ButtonGrey = Hex(TEXT("414141")), ButtonOrange = Hex(TEXT("8F5015"));
 
 TSharedRef<STextBlock> Line(const TAttribute<FText> &Value, float Size, const FLinearColor &Color = TextPrimary)
 {
@@ -193,6 +195,38 @@ TSharedRef<SWidget> Surface(const TSharedRef<SWidget> &Body, const FLinearColor 
 {
     return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("GenericWhiteBox"))).BorderBackgroundColor(Color).Padding(Padding)[Body];
 }
+/** A white edge around what Tab chose; not after a click. The game never draws the focus. */
+int32 PaintFocus(const SWidget &Of, const FGeometry &Geometry, FSlateWindowElementList &Out, int32 Layer)
+{
+    if (Of.HasAnyUserFocus().Get(EFocusCause::Cleared) != EFocusCause::Navigation)
+        return Layer;
+    static const FSlateRoundedBoxBrush Ring(FLinearColor::Transparent, 0.f, FLinearColor::White, 2.f);
+    FSlateDrawElement::MakeBox(Out, ++Layer, Geometry.ToPaintGeometry(), &Ring, ESlateDrawEffect::None, FLinearColor::Transparent);
+    return Layer;
+}
+/** A button for the keyboard too: the game leaves Enter and Space out of its menus. */
+class SHypertweaksButton : public SButton
+{
+  public:
+    virtual FReply OnKeyDown(const FGeometry &Geometry, const FKeyEvent &Key) override
+    {
+        if (Key.GetKey() != EKeys::Enter && Key.GetKey() != EKeys::SpaceBar)
+            return SButton::OnKeyDown(Geometry, Key);
+        return Key.IsRepeat() ? FReply::Handled() : ExecuteOnClick();
+    }
+    virtual int32 OnPaint(const FPaintArgs &Args, const FGeometry &Geometry, const FSlateRect &Culling, FSlateWindowElementList &Out, int32 Layer, const FWidgetStyle &Parent, bool bParentEnabled) const override
+    {
+        return PaintFocus(*this, Geometry, Out, SButton::OnPaint(Args, Geometry, Culling, Out, Layer, Parent, bParentEnabled));
+    }
+};
+class SHypertweaksSlider : public SSlider
+{
+  public:
+    virtual int32 OnPaint(const FPaintArgs &Args, const FGeometry &Geometry, const FSlateRect &Culling, FSlateWindowElementList &Out, int32 Layer, const FWidgetStyle &Parent, bool bParentEnabled) const override
+    {
+        return PaintFocus(*this, Geometry, Out, SSlider::OnPaint(Args, Geometry, Culling, Out, Layer, Parent, bParentEnabled));
+    }
+};
 const FButtonStyle &ButtonStyle()
 {
     // Shades of the button's own colour, its ButtonColorAndOpacity.
@@ -216,7 +250,7 @@ const FSliderStyle &SliderStyle()
 }
 TSharedRef<SWidget> Action(const TAttribute<FText> &Label, TFunction<void()> Callback, TFunction<bool()> Active = nullptr)
 {
-    return SNew(SBox).HeightOverride(42)[SNew(SButton)
+    return SNew(SBox).HeightOverride(42)[SNew(SHypertweaksButton)
                                              .ButtonStyle(&ButtonStyle())
                                              .ButtonColorAndOpacity_Lambda([Active] { return FSlateColor(Active && Active() ? ButtonOrange : ButtonGrey); })
                                              .HAlign(HAlign_Center)
@@ -224,7 +258,7 @@ TSharedRef<SWidget> Action(const TAttribute<FText> &Label, TFunction<void()> Cal
                                              .OnClicked_Lambda([Callback] {
                                                  Callback();
                                                  return FReply::Handled();
-                                             })[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[Line(Label, 13)]]];
+                                             })[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[Line(Label, 13, FLinearColor::White)]]];
 }
 FText UseKey(APlayerController *Player)
 {
@@ -291,7 +325,7 @@ TSharedRef<SWidget> UHypertweaksTimeWindow::RebuildWidget()
             [this, Kind] { return Subsystem() && Subsystem()->HeldWeather() == Kind; })];
     const auto IsLocked = [this] { return Subsystem() && Subsystem()->IsTimeLocked(); };
     const auto Title = Surface(SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(16, 0)[Line(NSLOCTEXT("Hypertweaks", "WindowTitle", "Time and weather"), 16)] +
-                                   SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(54)[Action(FText::FromString(TEXT("×")), [this] { Close(); })]],
+                                   SHorizontalBox::Slot().AutoWidth()[SNew(SBox).ToolTipText(NSLOCTEXT("Hypertweaks", "TimeClose", "Close")).WidthOverride(54)[Action(FText::FromString(TEXT("×")), [this] { Close(); })]],
                                TitleGrey, FMargin(0));
     const auto Body = Surface(
         SNew(SVerticalBox) +
@@ -299,11 +333,12 @@ TSharedRef<SWidget> UHypertweaksTimeWindow::RebuildWidget()
                                                                              const int32 Minutes = FMath::FloorToInt32(Hours() * 60.f + 0.01f) % 1440;
                                                                              return FText::FromString(FString::Printf(TEXT("%02d:%02d"), Minutes / 60, Minutes % 60));
                                                                          }), 34)] +
-            SVerticalBox::Slot().AutoHeight().Padding(3, 10, 3, 14)[SNew(SBox).HeightOverride(30)[SNew(SSlider)
+            SVerticalBox::Slot().AutoHeight().Padding(3, 10, 3, 14)[SNew(SBox).HeightOverride(30)[SNew(SHypertweaksSlider)
                                                                                                       .Style(&SliderStyle())
                                                                                                       .MinValue(0.f)
                                                                                                       .MaxValue(LastMinute)
                                                                                                       .StepSize(0.25f)
+                                                                                                      .RequiresControllerLock(false) // Left and Right move it
                                                                                                       .Value_Lambda([this] { return Hours(); })
                                                                                                       .OnValueChanged_Lambda([this](float Value) { Pick(Value); })]] +
             SVerticalBox::Slot().AutoHeight()[Presets] +
@@ -330,6 +365,7 @@ TSharedRef<SWidget> UHypertweaksTimeWindow::RebuildWidget()
 void UHypertweaksTimeWindow::NativeConstruct()
 {
     Super::NativeConstruct();
+    SetAllNavigationRules(EUINavigationRule::Wrap, NAME_None); // Tab stays in the window
     SetKeyboardFocus();
 }
 
@@ -368,6 +404,10 @@ FReply UHypertweaksTimeWindow::NativeOnPreviewKeyDown(const FGeometry &Geometry,
     const FKey Pressed = Key.GetKey();
     if (Pressed == EKeys::Escape || (!Key.IsRepeat() && UFGInputLibrary::GetAbbreviatedKeyName(Pressed).EqualTo(UseKey(GetOwningPlayer()))))
         return Close();
+    if (Pressed == EKeys::Tab) // the game leaves it out of its menus too
+        return FReply::Handled().SetNavigation(Key.IsShiftDown() ? EUINavigation::Previous : EUINavigation::Next, ENavigationGenesis::Keyboard);
+    if (Pressed == EKeys::Left || Pressed == EKeys::Right)
+        return FReply::Handled().SetNavigation(Pressed == EKeys::Left ? EUINavigation::Left : EUINavigation::Right, ENavigationGenesis::Keyboard);
     return Super::NativeOnPreviewKeyDown(Geometry, Key);
 }
 

@@ -65,7 +65,7 @@ Use the same mod version on host and clients, and keep a backup of saves you tes
 
 ## Set the time and weather
 
-Type `/time` or `/weather` in the chat to open a small window: pick a time with the slider or the Dawn, Noon, Dusk and Midnight buttons, and lock it to stop the clock there. Pick a weather and it stays until you pick Automatic. It works in single player and on dedicated servers, and everyone on the server sees the change.
+Type `/time` or `/weather` in the chat to open a small window: pick a time with the slider or the Dawn, Noon, Dusk and Midnight buttons, and lock it to stop the clock there. Pick a weather and it stays until you pick Automatic. Tab moves between its buttons and fields, and Enter or Space presses the button with the white outline. Left and Right move the slider. It works in single player and on dedicated servers, and everyone on the server sees the change.
 
 | Command | What it does |
 | --- | --- |

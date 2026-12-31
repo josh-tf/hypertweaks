@@ -326,6 +326,11 @@ msgid "Placing a pipe or hypertube doesn't build or charge for the supports and 
 msgstr "放置管線或超疾管道時，不會在兩端建造支架或壁掛架，也不收取其費用。已建造的支架會保留，你仍可單獨建造它們。"
 
 #: Time.cpp
+msgctxt "Hypertweaks,TimeClose"
+msgid "Close"
+msgstr "關閉"
+
+#: Time.cpp
 msgctxt "Hypertweaks,TimeDawn"
 msgid "Dawn"
 msgstr "黎明"
