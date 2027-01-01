@@ -93,7 +93,7 @@ These lengths and limits only ever raise the game's own; a lower number changes 
 | **Day length** | 10 to 1,000% | |
 | **Night length** | 0 to 1,000% | 0 passes in about 3 seconds. |
 | **Plant regrowth time** | 0 to 100% | For berries, nuts, mushrooms and other plants you pick. 0 is the next day. |
-| **No grass under buildings** | off or on | Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Plants on cliffs and rocks stay. |
+| **No grass under buildings** | off or on | Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Trees, and plants on cliffs and rocks, stay. |
 
 ### Chainsaw
 

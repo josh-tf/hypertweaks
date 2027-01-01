@@ -59,7 +59,7 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 | Hoverpack acceleration (%) | 100 to 1,000 | 100 | How quickly the hoverpack gets up to speed, on top of the flying speed setting. |
 | Hoverpack sprint speed (%) | 100 to 500 | 100 | How fast the hoverpack flies while you sprint, on top of the flying speed setting. |
 | Hoverpack braking (%) | 100 to 1,000 | 100 | How quickly the hoverpack stops when you let go. Higher drifts less, but also lowers the top speed unless you raise the acceleration too. |
-| No grass under buildings | off or on | off | Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Plants on cliffs and rocks stay. |
+| No grass under buildings | off or on | off | Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Trees, and plants on cliffs and rocks, stay. |
 
 Settings apply straight away, except:
 

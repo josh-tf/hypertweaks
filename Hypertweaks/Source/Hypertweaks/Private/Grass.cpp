@@ -1,5 +1,5 @@
-// No grass under buildings, with the engine's own boxes in which landscape grass doesn't grow. Every machine does this for
-// itself, and nothing is saved.
+// No grass under buildings. The landscape's own grass goes with the engine's boxes in which it doesn't grow; ferns, bushes
+// and the like are placed one by one in the map, and are shrunk out of sight. Every machine does this for itself, and nothing is saved.
 #include "Grass.h"
 #include "Hypertweaks.h"
 #include "Settings.h"
@@ -9,7 +9,10 @@
 #include "Buildables/FGBuildableRailroadTrack.h"
 #include "Buildables/FGBuildableWire.h"
 #include "EngineUtils.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "FGLightweightBuildableSubsystem.h"
+#include "InstancedFoliageActor.h"
 #include "LandscapeProxy.h"
 #include "TimerManager.h"
 
@@ -17,6 +20,8 @@ namespace
 {
 constexpr double Strip = 100.;  // cm
 constexpr double Below = 150.; // grass this far under a building still reaches it
+constexpr double Hidden = 1e-5; // times its size: the engine drops the collision of something this small
+constexpr double Tree = 300.;  // cm from its middle: a plant that reaches further is a tree, and stays
 
 // Everything that stands on the ground: Do(size, place).
 template <class T> void ForEachBuilding(const UWorld *World, T Do)
@@ -96,6 +101,59 @@ TArray<FBox> BoxesWithoutGrass(const UWorld *World)
     return Boxes;
 }
 
+// Hides the plants that stand in these boxes and brings back the others.
+static void TunePlants(UHierarchicalInstancedStaticMeshComponent *Plants, const TArray<FBox> &Boxes)
+{
+    const double Top = Plants->GetStaticMesh()->GetBoundingBox().Max.Z;
+    const FTransform &Origin = Plants->GetComponentTransform();
+    for (int32 Index = 0; Index < Plants->PerInstanceSMData.Num(); ++Index)
+    {
+        FMatrix Own = Plants->PerInstanceSMData[Index].Transform;
+        const bool bHidden = Own.GetScaledAxis(EAxis::Z).Size() < Hidden * 100.;
+        if (bHidden)
+            Own = FScaleMatrix(1. / Hidden) * Own; // as the map has it
+        const FVector Root = Origin.TransformPosition(Own.GetOrigin());
+        const double Reach = Root.Z + Top * Own.GetScaledAxis(EAxis::Z).Size();
+        const bool bUnder = Boxes.ContainsByPredicate([&](const FBox &Box) { return Box.IsInsideXY(Root) && Root.Z <= Box.Max.Z && Reach >= Box.Min.Z + Below; });
+        if (bUnder == bHidden)
+            continue;
+        FTransform Place(Own);
+        if (bUnder)
+            Place.SetScale3D(Place.GetScale3D() * Hidden);
+        Plants->UpdateInstanceTransform(Index, Place, false, true, true); // stays where it is: the game knows a plant by its place
+    }
+}
+
+static void TuneCell(const AInstancedFoliageActor *Foliage, const TArray<FBox> &Boxes)
+{
+    TInlineComponentArray<UHierarchicalInstancedStaticMeshComponent *> Kinds(Foliage);
+    for (UHierarchicalInstancedStaticMeshComponent *Kind : Kinds)
+        if (Kind->GetStaticMesh() && Kind->GetStaticMesh()->GetBounds().BoxExtent.GetMax() <= Tree)
+            TunePlants(Kind, Boxes);
+}
+
+// Plants load and unload with the map around you, so new cells are looked at even when nothing was built. A server has
+// them all, over three million, so only the cells where something changed have their plants looked at.
+void AHypertweaksSubsystem::UpdatePlants(bool bBuilt)
+{
+    for (auto It = Plants.CreateIterator(); It; ++It)
+        if (!It.Key().IsValid())
+            It.RemoveCurrent();
+    for (TActorIterator<AInstancedFoliageActor> Foliage(GetWorld()); Foliage; ++Foliage)
+    {
+        FHypertweaksPlantCell *Cell = Plants.Find(*Foliage);
+        if (Cell && !bBuilt)
+            continue;
+        if (!Cell)
+            Cell = &Plants.Add(*Foliage, {Foliage->GetComponentsBoundingBox(true), {}});
+        TArray<FBox> Near = NoGrassBoxes.FilterByPredicate([&](const FBox &Box) { return Box.Intersect(Cell->Area); });
+        if (Near == Cell->Boxes)
+            continue;
+        TuneCell(*Foliage, Near);
+        Cell->Boxes = MoveTemp(Near);
+    }
+}
+
 // ponytail: looks at every building each time, and makes all the boxes again when one changed. Split the world into tiles
 // if that ever shows in a huge factory. Looking beats listening here: clients, blueprints and loading each add buildings their own way.
 void AHypertweaksSubsystem::UpdateGrass()
@@ -106,10 +164,14 @@ void AHypertweaksSubsystem::UpdateGrass()
         // Added up, so the order doesn't matter: the game reuses the places of what was dismantled.
         Built += CityHash64WithSeed(reinterpret_cast<const char *>(&Place), sizeof(Place), GetTypeHash(At.Rotator().Yaw));
     });
-    if (Built == GrassBuilt)
-        return;
+    const bool bBuilt = Built != GrassBuilt;
+    if (bBuilt)
+        NoGrassBoxes = BoxesWithoutGrass(GetWorld());
     GrassBuilt = Built;
-    const TArray<FBox> Boxes = BoxesWithoutGrass(GetWorld());
+    UpdatePlants(bBuilt);
+    if (!bBuilt || IsRunningDedicatedServer()) // a server draws no grass, but does bump into plants
+        return;
+    const TArray<FBox> &Boxes = NoGrassBoxes;
     for (int32 Index = Boxes.Num(); Index < GrassBoxes.Num(); ++Index)
         ALandscapeProxy::RemoveExclusionBox(GrassBoxes[Index].Get());
     if (Boxes.Num() < GrassBoxes.Num())
@@ -127,5 +189,10 @@ void AHypertweaksSubsystem::ClearGrass()
     for (const auto &Box : GrassBoxes)
         ALandscapeProxy::RemoveExclusionBox(Box.Get());
     GrassBoxes.Reset();
+    for (const auto &[Foliage, Cell] : Plants)
+        if (Foliage.IsValid() && !Cell.Boxes.IsEmpty())
+            TuneCell(Foliage.Get(), {});
+    Plants.Reset();
+    NoGrassBoxes.Reset();
     GrassBuilt = 0;
 }

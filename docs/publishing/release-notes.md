@@ -8,7 +8,7 @@ Zoop whole floors, tune hypertubes and the hoverpack, and keep grass out of your
 - **Foundation rotation:** turn foundations and ramps one degree at a time while you hold the key that snaps to guidelines.
 - **Hypertubes:** set the lowest speed, acceleration, gravity, friction and slowdown in bends, and press **K** to drop out anywhere. You can change the key in the game's key settings.
 - **Hoverpack:** set its power range, acceleration, sprint speed and braking.
-- **No grass under buildings:** grass no longer grows through foundations, machines and other buildings.
+- **No grass under buildings:** grass, ferns and bushes no longer grow through foundations, machines and other buildings. Trees stay.
 
 ## Changed
 

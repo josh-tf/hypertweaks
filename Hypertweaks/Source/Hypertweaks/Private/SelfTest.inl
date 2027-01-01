@@ -12,6 +12,7 @@
 #include "FGSkySphere.h"
 #include "Resources/FGEquipmentDescriptor.h"
 #include "Hologram/FGHologram.h"
+#include "InstancedFoliageActor.h"
 
 struct FHypertweaksSelfTest
 {
@@ -201,6 +202,75 @@ struct FHypertweaksSelfTest
         CurrentSettings[ZoopLength] = CurrentSettings[TwoWayZoop] = CurrentSettings[FineRotation] = 0.f;
         Check(Kinds.Num() == 4, FString::Printf(TEXT("tested %d of 4 kinds of building that zoop two ways"), Kinds.Num()));
     }
+    // The map's own plants, which a server has too: a foundation on one of each, dismantled, built again, and the setting off.
+    static void Plants(AHypertweaksSubsystem *Mod, UClass *FloorClass, FFactoryCustomizationData &Paint)
+    {
+        UWorld *World = Mod->GetWorld();
+        auto *Light = AFGLightweightBuildableSubsystem::Get(World);
+        double Slowest = 0.;
+        const auto Update = [&] {
+            const double Start = FPlatformTime::Seconds();
+            Mod->UpdateGrass();
+            const double Took = (FPlatformTime::Seconds() - Start) * 1000.;
+            Slowest = FMath::Max(Slowest, Took);
+            return Took;
+        };
+        const double First = Update();
+        Slowest = 0.;
+        for (const TCHAR *Name : {TEXT("SM_Fern_01"), TEXT("SM_Yucca_02"), TEXT("SM_LowerVegetation_CoverGround_01"), TEXT("SM_Kapok_01")})
+        {
+            UHierarchicalInstancedStaticMeshComponent *Kind = nullptr;
+            for (TActorIterator<AInstancedFoliageActor> It(World); It && !Kind; ++It)
+            {
+                TInlineComponentArray<UHierarchicalInstancedStaticMeshComponent *> All(*It);
+                for (auto *Each : All)
+                    if (GetNameSafe(Each->GetStaticMesh()) == Name && Each->PerInstanceSMData.Num() > 10)
+                        Kind = Each;
+            }
+            if (!Kind)
+            {
+                Check(false, FString::Printf(TEXT("found %s on the map"), Name));
+                continue;
+            }
+            const TArray<FInstancedStaticMeshInstanceData> Was = Kind->PerInstanceSMData;
+            const FVector Place = Kind->GetComponentTransform().TransformPosition(Was[0].Transform.GetOrigin());
+            const auto AddFloor = [&] {
+                FRuntimeBuildableInstanceData New(FTransform(Place), Paint, Foundation(), nullptr); // a used one still points at what was dismantled
+                return Light->AddFromBuildableInstanceData(FloorClass, New);
+            };
+            // Hidden, hidden away from the floor, and not as the map has it in some other way.
+            const auto Look = [&] {
+                FIntVector Count(0);
+                for (int32 Index = 0; Index < Was.Num(); ++Index)
+                {
+                    const FMatrix &Now = Kind->PerInstanceSMData[Index].Transform;
+                    const FVector Away = (Kind->GetComponentTransform().TransformPosition(Now.GetOrigin()) - Place).GetAbs();
+                    if (Now.GetScaledAxis(EAxis::Z).Size() < 1e-3)
+                        ++(Away.X < 401. && Away.Y < 401. ? Count.X : Count.Y);
+                    else
+                        Count.Z += !Now.Equals(Was[Index].Transform, 1e-3);
+                }
+                return Count;
+            };
+            int32 Floor = AddFloor();
+            Update();
+            const FIntVector Built = Look();
+            Light->RemoveByInstanceIndex(FloorClass, Floor);
+            Update();
+            const FIntVector Dismantled = Look();
+            Floor = AddFloor();
+            Update();
+            const FIntVector Rebuilt = Look();
+            Mod->ClearGrass();
+            const FIntVector Off = Look();
+            Light->RemoveByInstanceIndex(FloorClass, Floor);
+            Update();
+            const bool bTree = Kind->GetStaticMesh()->GetBounds().BoxExtent.GetMax() > 300.;
+            Check((bTree ? Built.X == 0 : Built.X > 0) && Built.Y == 0 && Built.Z == 0 && Dismantled.IsZero() && Rebuilt == Built && Off.IsZero(),
+                  FString::Printf(TEXT("%d of %d %s under a foundation hidden (beside it, changed: %d, %d), dismantled %s, built again %d, setting off %s"), Built.X, Was.Num(), Name, Built.Y, Built.Z, *Dismantled.ToString(), Rebuilt.X, *Off.ToString()));
+        }
+        UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST plants: the first look took %.1f ms, the slowest after building %.1f ms, with %d cells"), First, Slowest, Mod->Plants.Num());
+    }
     // Server or not: which boxes there would be. Whether grass goes can only be seen in the game.
     static void Grass(AHypertweaksSubsystem *Mod)
     {
@@ -245,6 +315,7 @@ struct FHypertweaksSelfTest
         if (Index != INDEX_NONE)
             Light->RemoveByInstanceIndex(FloorClass, Index);
         Check(bFloor && !Covered(Place), FString::Printf(TEXT("grass under a foundation kept away %d, dismantled %d"), bFloor, Covered(Place)));
+        Plants(Mod, FloorClass, Paint);
         const double Start = FPlatformTime::Seconds();
         Mod->UpdateGrass();
         const int32 Boxes = Mod->GrassBoxes.Num();

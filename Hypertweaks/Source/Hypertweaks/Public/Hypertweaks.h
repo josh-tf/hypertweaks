@@ -10,6 +10,15 @@
 #include "UI/FGInteractWidget.h"
 #include "Hypertweaks.generated.h"
 
+class AInstancedFoliageActor;
+
+/** One cell of the map's plants: where they are, and the boxes without grass that were there when they were last looked at. */
+struct FHypertweaksPlantCell
+{
+    FBox Area;
+    TArray<FBox> Boxes;
+};
+
 /** Page of the per-save settings (pause menu > Mod Savegame Settings). */
 UCLASS()
 class HYPERTWEAKS_API UHypertweaksSettingsCategory : public UFGUserSettingCategory
@@ -151,8 +160,9 @@ class HYPERTWEAKS_API AHypertweaksSubsystem : public AModSubsystem, public IFGSa
     void ApplySlots();
     void ApplyPurity();
     void ApplySpeeds();
-    /** This machine only: keeps grass from growing under what is built. Runs every two seconds while the setting is on. */
+    /** This machine only: keeps grass and plants from showing under what is built. Runs every two seconds while the setting is on. */
     void UpdateGrass();
+    void UpdatePlants(bool bBuilt);
     void ClearGrass();
     void OnSetting(FString Id, FVariant Value);
     UFUNCTION()
@@ -166,6 +176,9 @@ class HYPERTWEAKS_API AHypertweaksSubsystem : public AModSubsystem, public IFGSa
     TArray<TObjectPtr<UHypertweaksGrassBox>> GrassBoxes;
     /** What was built when the boxes were made. */
     uint64 GrassBuilt = 0;
+    TArray<FBox> NoGrassBoxes;
+    /** The loaded plants. */
+    TMap<TWeakObjectPtr<AInstancedFoliageActor>, FHypertweaksPlantCell> Plants;
     /** The day or night length isn't the game's own. */
     bool bTimeChanged = false;
     /** Plants don't take the game's own time to grow back. */

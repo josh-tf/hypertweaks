@@ -937,7 +937,7 @@ void AHypertweaksSubsystem::Apply()
     ApplySpeeds();
     if (CurrentSettings[NoGrass] == 0.f)
         ClearGrass();
-    else if (!IsRunningDedicatedServer() && !GrassTimer.IsValid()) // a server draws no grass
+    else if (!GrassTimer.IsValid())
         GetWorldTimerManager().SetTimer(GrassTimer, this, &AHypertweaksSubsystem::UpdateGrass, 2.f, true, 0.1f);
     FString Values;
     for (int32 Index = 0; Index < SettingCount; ++Index)
