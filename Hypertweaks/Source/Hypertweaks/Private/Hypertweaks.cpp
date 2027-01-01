@@ -2,7 +2,9 @@
 #include "Settings.h"
 #include "Buildables/FGBuildableGeneratorGeoThermal.h"
 #include "Buildables/FGBuildableResourceExtractor.h"
+#include "Engine/AssetManager.h"
 #include "EngineUtils.h"
+#include "EnhancedInputComponent.h"
 #include "Equipment/FGBuildGunDismantle.h"
 #include "Equipment/FGChainsaw.h"
 #include "Equipment/FGHoverPack.h"
@@ -12,6 +14,7 @@
 #include "FGHealthComponent.h"
 #include "FGInventoryComponent.h"
 #include "FGItemPickup.h"
+#include "FGPlayerController.h"
 #include "FGPowerConnectionComponent.h"
 #include "FGSchematic.h"
 #include "FGTimeSubsystem.h"
@@ -20,9 +23,16 @@
 #include "GameFramework/GameModeBase.h"
 #include "Hologram/FGConveyorBeltHologram.h"
 #include "Hologram/FGConveyorLiftHologram.h"
+#include "Hologram/FGFoundationHologram.h"
 #include "Hologram/FGPipelineHologram.h"
 #include "Hologram/FGRailroadTrackHologram.h"
+#include "Hologram/FGRampHologram.h"
+#include "Hologram/FGWalkwayHologram.h"
+#include "Hologram/FGWallHologram.h"
 #include "Hologram/FGWireHologram.h"
+#include "Input/FGChildInputMappingContext.h"
+#include "InputAction.h"
+#include "Internationalization/StringTableRegistry.h"
 #include "Kismet/GameplayStatics.h"
 #include "Modules/ModuleManager.h"
 #include "Net/UnrealNetwork.h"
@@ -40,15 +50,27 @@
 #if HYPERTWEAKS_SELFTEST
 #include "Components/SplineComponent.h"
 #include "FGConstructDisqualifier.h"
-#include "FGPlayerController.h"
 #include "FGRadiationSettings.h"
 #include "Hologram/FGPoleHologram.h"
 #endif
 
 DEFINE_LOG_CATEGORY(LogHypertweaks);
-IMPLEMENT_MODULE(FDefaultGameModuleImpl, Hypertweaks)
 
-float CurrentSettings[SettingCount] = {0.f, 1.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 0.f, 100.f, 100.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 100.f, 100.f, 100.f, 0.f};
+// The key's names in the game's key settings, which scripts/make-assets.py points at.
+class FHypertweaksModule : public FDefaultGameModuleImpl
+{
+  public:
+    virtual void StartupModule() override
+    {
+        LOCTABLE_NEW("Hypertweaks", "Hypertweaks");
+        LOCTABLE_SETSTRING("Hypertweaks", "KeyGroup", "Hypertweaks");
+        LOCTABLE_SETSTRING("Hypertweaks", "KeyLeaveTube", "Leave the hypertube");
+    }
+    virtual void ShutdownModule() override { FStringTableRegistry::Get().UnregisterStringTable("Hypertweaks"); }
+};
+IMPLEMENT_MODULE(FHypertweaksModule, Hypertweaks)
+
+float CurrentSettings[SettingCount] = {0.f, 1.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 0.f, 100.f, 100.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 100.f, 100.f, 100.f, 0.f, 0.f, 0.f, 0.f, 100.f, 100.f, 100.f, 100.f, 100.f, 0.f, 100.f, 100.f, 100.f, 100.f, 0.f};
 
 // The dismantle tool reads its limit from its mode's class when it switches to that mode.
 static void ApplyDismantleLimit()
@@ -73,6 +95,27 @@ class FHypertweaksAccess
 {
   public:
 #if HYPERTWEAKS_SELFTEST
+    static int32 FineStep(const AFGFoundationHologram *Hologram) { return Hologram->mFineTuneRotationStep; }
+    // Where a zoop puts its buildings, the first one left out.
+    static TArray<FTransform> Zoop(AFGBuildableHologram *Hologram, const FIntVector &Amount)
+    {
+        Hologram->SetZoopAmount(Amount);
+        Hologram->RegenerateZoopInstances();
+        return Hologram->GetZoopInstanceTransforms();
+    }
+    // The same, by aiming at a spot in the foundation's own space from 10 m above it and behind.
+    static TArray<FTransform> ZoopTo(AFGFoundationHologram *Hologram, const FVector &Spot)
+    {
+        const FTransform At = Hologram->GetActorTransform();
+        FHitResult Hit;
+        Hit.TraceStart = At.TransformPosition(FVector(-500., -500., 1000.));
+        Hit.TraceEnd = Hit.TraceStart + (At.TransformPosition(Spot) - Hit.TraceStart) * 1.5;
+        Hologram->CreateDefaultFoundationZoop(Hit);
+        Hologram->RegenerateZoopInstances();
+        return Hologram->GetZoopInstanceTransforms();
+    }
+    static bool ZoopsSideways(const AFGBuildableHologram *Hologram) { return !(Hologram->mDefaultBlockedZoopDirections & (uint8(EHologramZoopDirections::HZD_Left) | uint8(EHologramZoopDirections::HZD_Right))); }
+    static FVector HoverExtras(const AFGHoverPack *Pack) { return FVector(Pack->mHoverSprintMultiplier, Pack->mHoverFriction, Pack->mPowerConnectionSearchRadius); }
     static float LiftCap(const AFGConveyorLiftHologram *Lift) { return Lift->mMaximumHeight; }
     static float Radius(const AFGChainsaw *Saw) { return Saw->mCollateralPickupRadius; }
     static float SprintSpeed(UFGCharacterMovementComponent *Movement)
@@ -297,11 +340,76 @@ class FHypertweaksAccess
         Scale(FlySpeed, CurrentSettings[FlySpeed] / 100.f, {&Movement->MaxFlySpeed, &Movement->mMaxFlySprintSpeed, &Movement->mVerticalFlyingSpeed, &Movement->mVerticalFlyingSprintSpeed});
     }
 
+    static void TuneTubes(AFGCharacterPlayer *Player)
+    {
+        auto *Movement = Cast<UFGCharacterMovementComponent>(Player->GetCharacterMovement());
+        const auto *Template = Movement ? Cast<UFGCharacterMovementComponent>(Movement->GetArchetype()) : nullptr; // the game's own values
+        if (!Template)
+            return;
+        const FPlayerPipeHyperData &Own = Template->mPipeData;
+        FPlayerPipeHyperData &Tube = Movement->mPipeData;
+        Tube.mMinPipeSpeed = Own.mMinPipeSpeed * CurrentSettings[TubeSpeed] / 100.f;
+        Tube.mPipeConstantAcceleration = Own.mPipeConstantAcceleration * CurrentSettings[TubeAcceleration] / 100.f;
+        Tube.mPipeGravityStrength = Own.mPipeGravityStrength * CurrentSettings[TubeGravity] / 100.f;
+        Tube.mPipeFriction = Own.mPipeFriction * CurrentSettings[TubeFriction] / 100.f;
+        Tube.mPipeCurveDamping = Own.mPipeCurveDamping * CurrentSettings[TubeBends] / 100.f;
+    }
+
+    // The host's: the game puts the player's own machine right.
+    static void LeaveTube(AFGCharacterPlayer *Player)
+    {
+        auto *Movement = Player ? Cast<UFGCharacterMovementComponent>(Player->GetCharacterMovement()) : nullptr;
+        if (CurrentSettings[TubeExit] == 0.f || !Movement || !Movement->IsInHyperPipe())
+            return;
+        Movement->PipeHyperForceExit(false);
+        Player->TeleportTo(Player->GetActorLocation(), Player->GetActorRotation()); // to the nearest free spot: the tube is solid
+    }
+
+    static void RaiseZoop(AFGBuildableHologram *Hologram)
+    {
+        if (Hologram->mMaxZoopAmount > 0) // how many more than the first one; 0 can't be zooped
+            Hologram->mMaxZoopAmount = FMath::Max(Hologram->mMaxZoopAmount, int32(CurrentSettings[ZoopLength]) - 1);
+    }
+    template <class T> static void AllowTwoWays(T *Hologram)
+    {
+        if (CurrentSettings[TwoWayZoop] != 0.f)
+            Hologram->mOnlyAllowLineZoop = false;
+    }
+    // Foundations always keep only the longer way: go by where the player's aim crosses the foundation's level instead.
+    static bool AimFloor(AFGFoundationHologram *Hologram, const FHitResult &Hit)
+    {
+        if (CurrentSettings[TwoWayZoop] == 0.f || Hologram->mDepth <= 0.f || Hologram->mWidth <= 0.f)
+            return false;
+        const FTransform &At = Hologram->GetActorTransform();
+        const FVector From = At.InverseTransformPositionNoScale(Hit.TraceStart), Aim = At.InverseTransformVectorNoScale(Hit.TraceEnd - Hit.TraceStart);
+        if (FMath::IsNearlyZero(Aim.Z, 1.) || From.Z / Aim.Z >= 0.)
+            return false; // it never does: the game's own way
+        // Clamped first: an aim along the level crosses it far beyond what an integer holds.
+        const FVector Cells = ((From - Aim * (From.Z / Aim.Z)) / FVector(Hologram->mDepth, Hologram->mWidth, 1.)).BoundToCube(1000.);
+        Hologram->SetZoopAmount(FIntVector(FMath::RoundToInt32(Cells.X), FMath::RoundToInt32(Cells.Y), 0));
+        return true;
+    }
+    // Two ways at once the game fills a whole rectangle of foundations or walls, but only two edges of ramps and walkways,
+    // first all of X and then all of Y: add the rest.
+    static void FillGrid(AFGBuildableHologram *Hologram, const FIntVector &Zoop)
+    {
+        const int32 AlongX = FMath::Abs(Zoop.X), AlongY = FMath::Abs(Zoop.Y);
+        const TArray<FTransform> Edges = Hologram->GetZoopInstanceTransforms();
+        if (CurrentSettings[TwoWayZoop] == 0.f || AlongX == 0 || AlongY == 0 || Edges.Num() != AlongX + AlongY)
+            return;
+        for (int32 X = 0; X < AlongX; ++X)
+            for (int32 Y = AlongX; Y < Edges.Num(); ++Y)
+                Hologram->GenerateZoopInstance(FTransform(Edges[X].GetRotation(), Edges[X].GetLocation() + Edges[Y].GetLocation()));
+    }
+
     static void TuneHoverPack(AFGHoverPack *Pack)
     {
         const auto *Own = Pack->GetClass()->GetDefaultObject<AFGHoverPack>();
         Pack->mHoverSpeed = Own->mHoverSpeed * CurrentSettings[FlySpeed] / 100.f;
-        Pack->mHoverAccelerationSpeed = Own->mHoverAccelerationSpeed * CurrentSettings[FlySpeed] / 100.f;
+        Pack->mHoverAccelerationSpeed = Own->mHoverAccelerationSpeed * CurrentSettings[FlySpeed] / 100.f * CurrentSettings[HoverAcceleration] / 100.f;
+        Pack->mHoverSprintMultiplier = Own->mHoverSprintMultiplier * CurrentSettings[HoverSprint] / 100.f;
+        Pack->mHoverFriction = Own->mHoverFriction * CurrentSettings[HoverBraking] / 100.f;
+        Pack->mPowerConnectionSearchRadius = Own->mPowerConnectionSearchRadius * CurrentSettings[HoverRange] / 100.f;
     }
 
     static void TuneChainsaw(AFGChainsaw *Saw)
@@ -406,6 +514,20 @@ class FHypertweaksAccess
             Raise(Wire->mMaxLength, WireLength);
             Raise(Wire->mMaxPowerTowerLength, WireLength);
         });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildableHologram::BeginPlay, GetMutableDefault<AFGBuildableHologram>(), [](AFGBuildableHologram *Hologram) { RaiseZoop(Hologram); });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGFoundationHologram::BeginPlay, GetMutableDefault<AFGFoundationHologram>(), [](AFGFoundationHologram *Hologram) {
+            AllowTwoWays(Hologram);
+            if (CurrentSettings[FineRotation] != 0.f)
+                Hologram->mFineTuneRotationStep = 1;
+        });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGWallHologram::BeginPlay, GetMutableDefault<AFGWallHologram>(), [](AFGWallHologram *Hologram) { AllowTwoWays(Hologram); });
+        SUBSCRIBE_METHOD(AFGFoundationHologram::CreateDefaultFoundationZoop, [](auto &Scope, AFGFoundationHologram *Hologram, const FHitResult &Hit) {
+            if (AimFloor(Hologram, Hit))
+                Scope.Cancel();
+        });
+        SUBSCRIBE_METHOD_VIRTUAL(AFGWalkwayHologram::SetZoopFromHitresult, GetMutableDefault<AFGWalkwayHologram>(), [](auto &, AFGWalkwayHologram *Hologram, const FHitResult &) { AllowTwoWays(Hologram); });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGRampHologram::CreateZoopInstances, GetMutableDefault<AFGRampHologram>(), [](AFGRampHologram *Hologram, const FIntVector &Zoop) { FillGrid(Hologram, Zoop); });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGWalkwayHologram::CreateZoopInstances, GetMutableDefault<AFGWalkwayHologram>(), [](AFGWalkwayHologram *Hologram, const FIntVector &Zoop) { FillGrid(Hologram, Zoop); });
         SUBSCRIBE_METHOD_VIRTUAL(UFGBuildGunStateDismantle::OnBuildGunModeChanged_Implementation, GetMutableDefault<UFGBuildGunStateDismantle>(),
                                  [](auto &, UFGBuildGunStateDismantle *, TSubclassOf<UFGBuildGunModeDescriptor>) { ApplyDismantleLimit(); });
         // Every machine with the chainsaw in hand: the player's own times the cut, the host clears the plants.
@@ -427,12 +549,48 @@ class FHypertweaksAccess
         SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGCharacterPlayer::BeginPlay, GetMutableDefault<AFGCharacterPlayer>(), [](AFGCharacterPlayer *Player) {
             ScaleSpeeds(Player);
             SetReachAndRadiation(Player);
+            TuneTubes(Player);
             if (Player->HasAuthority())
                 for (TActorIterator<AHypertweaksSubsystem> It(Player->GetWorld()); It; ++It)
                     It->FitSlots(Player);
         });
+        if (UInputAction *Key = IsRunningDedicatedServer() ? nullptr : LoadKey())
+            SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGCharacterPlayer::SetupPlayerInputComponent, GetMutableDefault<AFGCharacterPlayer>(), [Key](AFGCharacterPlayer *Player, UInputComponent *Component) {
+                if (auto *Input = Cast<UEnhancedInputComponent>(Component))
+                    Input->BindActionValueLambda(Key, ETriggerEvent::Started, [Weak = TWeakObjectPtr<AFGCharacterPlayer>(Player)](const FInputActionValue &) {
+                        const auto *Movement = Weak.IsValid() ? Cast<UFGCharacterMovementComponent>(Weak->GetCharacterMovement()) : nullptr;
+                        auto *Controller = Weak.IsValid() ? Cast<AFGPlayerController>(Weak->GetController()) : nullptr;
+                        if (CurrentSettings[TubeExit] != 0.f && Movement && Movement->IsInHyperPipe() && Controller)
+                            if (auto *Remote = Controller->GetRemoteCallObjectOfClass<UHypertweaksRemoteCallObject>())
+                                Remote->Server_LeaveTube();
+                    });
+            });
+    }
+
+    // The key scripts/make-assets.py makes, put where the game looks for keys (as Hyperdepot does).
+    static UInputAction *LoadKey()
+    {
+        auto *Action = LoadObject<UInputAction>(nullptr, TEXT("/Hypertweaks/Inputs/IA_HypertweaksLeaveTube.IA_HypertweaksLeaveTube"));
+        if (!Action)
+        {
+            UE_LOG(LogHypertweaks, Error, TEXT("Could not load the key that leaves a hypertube; it will do nothing"));
+            return nullptr;
+        }
+        Action->AddToRoot();
+        // The game looks child key contexts up once, through the asset manager, and skips any whose parent is not loaded at
+        // that moment: keep the parent loaded, and add our folder to where the asset manager looks.
+        if (UObject *Parent = LoadObject<UFGInputMappingContext>(nullptr, TEXT("/Game/FactoryGame/Inputs/Player/MC_PlayerActions.MC_PlayerActions")))
+            Parent->AddToRoot();
+        UAssetManager::Get().ScanPathsForPrimaryAssets(TEXT("FGChildInputMappingContext"), {TEXT("/Hypertweaks/Inputs")}, UFGChildInputMappingContext::StaticClass(), false);
+        return Action;
     }
 };
+
+void UHypertweaksRemoteCallObject::Server_LeaveTube_Implementation()
+{
+    const AFGPlayerController *Player = GetOuterAFGPlayerController();
+    FHypertweaksAccess::LeaveTube(Player ? Cast<AFGCharacterPlayer>(Player->GetPawn()) : nullptr);
+}
 
 #if HYPERTWEAKS_SELFTEST
 #include "SelfTest.inl"
@@ -503,7 +661,7 @@ USMLSessionSetting *MakeSetting(UObject *Outer, int32 Index, const FText &Name, 
     Setting->ApplyType = UFGUserSettingApplyType::StaticClass();
     Setting->DisplayName = Name;
     Setting->ToolTip = Tip;
-    if (Index == NodePurity || Index == SawFuel || Index == NoPoles || Index == NoPipeSupports)
+    if (Index == NodePurity || SettingInfo[Index].Max == 1.f)
     {
         auto *Selector = NewObject<UFGUserSetting_IntSelector>(Setting);
         TArray<FText> Names = {NSLOCTEXT("Hypertweaks", "Off", "Off"), NSLOCTEXT("Hypertweaks", "On", "On")};
@@ -626,6 +784,34 @@ void UHypertweaksGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhase Phas
                                         NSLOCTEXT("Hypertweaks", "RegrowthTip", "How long berries, nuts, mushrooms and other plants you pick take to grow back. 100 is the game's own time, 0 is the next day. No days pass while the time is locked.")));
         SessionSettings.Add(MakeSetting(this, RespawnHealth, NSLOCTEXT("Hypertweaks", "RespawnName", "Health after dying (%)"),
                                         NSLOCTEXT("Hypertweaks", "RespawnTip", "How much health players come back with after dying. Anything below the game's own amount changes nothing. Being revived by another player doesn't change.")));
+        SessionSettings.Add(MakeSetting(this, FineRotation, NSLOCTEXT("Hypertweaks", "FineRotationName", "Rotate foundations by 1°"),
+                                        NSLOCTEXT("Hypertweaks", "FineRotationTip", "Foundations and ramps turn one degree at a time while you hold the key that snaps to guidelines and scroll. Applies the next time you pick a building.")));
+        SessionSettings.Add(MakeSetting(this, ZoopLength, NSLOCTEXT("Hypertweaks", "ZoopName", "Longest zoop"),
+                                        NSLOCTEXT("Hypertweaks", "ZoopTip", "How many buildings one zoop can place in a row. Anything below the game's own limit changes nothing. 0 is off. A big zoop can freeze the game for a moment. Applies the next time you pick a building.")));
+        SessionSettings.Add(MakeSetting(this, TwoWayZoop, NSLOCTEXT("Hypertweaks", "TwoWayName", "Zoop two ways at once"),
+                                        NSLOCTEXT("Hypertweaks", "TwoWayTip", "Zoop foundations, ramps and walkways forward and sideways at the same time, and walls sideways and up, to place a whole floor or wall in one go. Applies the next time you pick a building.")));
+        SessionSettings.Add(MakeSetting(this, TubeSpeed, NSLOCTEXT("Hypertweaks", "TubeSpeedName", "Hypertube lowest speed (%)"),
+                                        NSLOCTEXT("Hypertweaks", "TubeSpeedTip", "The slowest you can go in a hypertube, which is also how fast you climb in one. 100 is the game's own speed.")));
+        SessionSettings.Add(MakeSetting(this, TubeAcceleration, NSLOCTEXT("Hypertweaks", "TubeAccelerationName", "Hypertube acceleration (%)"),
+                                        NSLOCTEXT("Hypertweaks", "TubeAccelerationTip", "How quickly hypertubes speed you up. 100 is the game's own.")));
+        SessionSettings.Add(MakeSetting(this, TubeGravity, NSLOCTEXT("Hypertweaks", "TubeGravityName", "Hypertube gravity (%)"),
+                                        NSLOCTEXT("Hypertweaks", "TubeGravityTip", "How much you slow down going up and speed up going down in a hypertube. 100 is the game's own, 0 is not at all.")));
+        SessionSettings.Add(MakeSetting(this, TubeFriction, NSLOCTEXT("Hypertweaks", "TubeFrictionName", "Hypertube friction (%)"),
+                                        NSLOCTEXT("Hypertweaks", "TubeFrictionTip", "How much hypertubes slow you down as you go faster. 100 is the game's own, 0 is not at all.")));
+        SessionSettings.Add(MakeSetting(this, TubeBends, NSLOCTEXT("Hypertweaks", "TubeBendsName", "Hypertube slowdown in bends (%)"),
+                                        NSLOCTEXT("Hypertweaks", "TubeBendsTip", "How much bends slow you down in a hypertube. 100 is the game's own, 0 is not at all.")));
+        SessionSettings.Add(MakeSetting(this, TubeExit, NSLOCTEXT("Hypertweaks", "TubeExitName", "Leave hypertubes anywhere"),
+                                        NSLOCTEXT("Hypertweaks", "TubeExitTip", "Press K inside a hypertube to drop out of it right there. You can change the key in the game's key settings.")));
+        SessionSettings.Add(MakeSetting(this, HoverRange, NSLOCTEXT("Hypertweaks", "HoverRangeName", "Hoverpack power range (%)"),
+                                        NSLOCTEXT("Hypertweaks", "HoverRangeTip", "How far from a power connection the hoverpack still works. 100 is the game's own range.")));
+        SessionSettings.Add(MakeSetting(this, HoverAcceleration, NSLOCTEXT("Hypertweaks", "HoverAccelerationName", "Hoverpack acceleration (%)"),
+                                        NSLOCTEXT("Hypertweaks", "HoverAccelerationTip", "How quickly the hoverpack gets up to speed, on top of the flying speed setting. 100 is the game's own.")));
+        SessionSettings.Add(MakeSetting(this, HoverSprint, NSLOCTEXT("Hypertweaks", "HoverSprintName", "Hoverpack sprint speed (%)"),
+                                        NSLOCTEXT("Hypertweaks", "HoverSprintTip", "How fast the hoverpack flies while you sprint, on top of the flying speed setting. 100 is the game's own.")));
+        SessionSettings.Add(MakeSetting(this, HoverBraking, NSLOCTEXT("Hypertweaks", "HoverBrakingName", "Hoverpack braking (%)"),
+                                        NSLOCTEXT("Hypertweaks", "HoverBrakingTip", "How quickly the hoverpack stops when you let go. 100 is the game's own. Higher drifts less, but also lowers the top speed unless you raise the acceleration too.")));
+        SessionSettings.Add(MakeSetting(this, NoGrass, NSLOCTEXT("Hypertweaks", "NoGrassName", "No grass under buildings"),
+                                        NSLOCTEXT("Hypertweaks", "NoGrassTip", "Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Plants on cliffs and rocks stay.")));
     }
     Super::DispatchLifecycleEvent(Phase);
     if (Phase != ELifecyclePhase::INITIALIZATION)
@@ -690,6 +876,7 @@ void AHypertweaksSubsystem::BeginPlay()
 void AHypertweaksSubsystem::EndPlay(const EEndPlayReason::Type Reason)
 {
     MapPurity.Reset();
+    ClearGrass();
     Super::EndPlay(Reason);
 }
 
@@ -738,6 +925,10 @@ void AHypertweaksSubsystem::Apply()
     }
     ApplyPurity();
     ApplySpeeds();
+    if (CurrentSettings[NoGrass] == 0.f)
+        ClearGrass();
+    else if (!IsRunningDedicatedServer() && !GrassTimer.IsValid()) // a server draws no grass
+        GetWorldTimerManager().SetTimer(GrassTimer, this, &AHypertweaksSubsystem::UpdateGrass, 2.f, true, 0.1f);
     FString Values;
     for (int32 Index = 0; Index < SettingCount; ++Index)
         Values += FString::Printf(TEXT(" %s=%.0f"), SettingInfo[Index].Key + 12, CurrentSettings[Index]); // after "Hypertweaks."
@@ -779,6 +970,7 @@ void AHypertweaksSubsystem::ApplySpeeds()
     {
         FHypertweaksAccess::ScaleSpeeds(*It);
         FHypertweaksAccess::SetReachAndRadiation(*It);
+        FHypertweaksAccess::TuneTubes(*It);
     }
 }
 

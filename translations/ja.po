@@ -51,6 +51,16 @@ msgid "Damage players take from falling. 100 is the game's own, 0 is none."
 msgstr "落下時にプレイヤーが受けるダメージ。100でゲーム本来の値、0でダメージなし。"
 
 #: Hypertweaks.cpp
+msgctxt "Hypertweaks,FineRotationName"
+msgid "Rotate foundations by 1°"
+msgstr "土台を1°ずつ回転"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FineRotationTip"
+msgid "Foundations and ramps turn one degree at a time while you hold the key that snaps to guidelines and scroll. Applies the next time you pick a building."
+msgstr "ガイドラインにスナップするキーを押しながらホイールを回すと、土台とスロープが1度ずつ回転する。次に建物を選んだときから適用される。"
+
+#: Hypertweaks.cpp
 msgctxt "Hypertweaks,FlyName"
 msgid "Flying speed (%)"
 msgstr "飛行速度（%）"
@@ -59,6 +69,46 @@ msgstr "飛行速度（%）"
 msgctxt "Hypertweaks,FlyTip"
 msgid "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
 msgstr "ホバーパックやゲームのフライトモードで飛ぶ速さ。100でゲーム本来の速度。ジェットパックは変わらない。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverAccelerationName"
+msgid "Hoverpack acceleration (%)"
+msgstr "ホバーパックの加速（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverAccelerationTip"
+msgid "How quickly the hoverpack gets up to speed, on top of the flying speed setting. 100 is the game's own."
+msgstr "ホバーパックが速度に乗るまでの速さ。飛行速度の設定に上乗せされる。100でゲーム本来の値。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverBrakingName"
+msgid "Hoverpack braking (%)"
+msgstr "ホバーパックのブレーキ（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverBrakingTip"
+msgid "How quickly the hoverpack stops when you let go. 100 is the game's own. Higher drifts less, but also lowers the top speed unless you raise the acceleration too."
+msgstr "キーを離したときにホバーパックが止まる速さ。100でゲーム本来の値。上げると流されにくくなるが、加速も上げないと最高速度が下がる。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverRangeName"
+msgid "Hoverpack power range (%)"
+msgstr "ホバーパックの給電範囲（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverRangeTip"
+msgid "How far from a power connection the hoverpack still works. 100 is the game's own range."
+msgstr "電力接続部からどれだけ離れてもホバーパックが動くか。100でゲーム本来の範囲。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverSprintName"
+msgid "Hoverpack sprint speed (%)"
+msgstr "ホバーパックのダッシュ速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverSprintTip"
+msgid "How fast the hoverpack flies while you sprint, on top of the flying speed setting. 100 is the game's own."
+msgstr "ダッシュ中にホバーパックで飛ぶ速さ。飛行速度の設定に上乗せされる。100でゲーム本来の速度。"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,HubName"
@@ -79,6 +129,16 @@ msgstr "ジャンプの高さ（%）"
 msgctxt "Hypertweaks,JumpTip"
 msgid "How high players jump. 100 is the game's own height."
 msgstr "プレイヤーがジャンプできる高さ。100でゲーム本来の高さ。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,KeyGroup"
+msgid "Hypertweaks"
+msgstr "Hypertweaks"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,KeyLeaveTube"
+msgid "Leave the hypertube"
+msgstr "ハイパーチューブから出る"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,LadderName"
@@ -119,6 +179,16 @@ msgstr "夜の長さ（%）"
 msgctxt "Hypertweaks,NightTip"
 msgid "How long the night lasts. 100 is the game's own length, 0 passes in about 3 seconds."
 msgstr "夜が続く時間。100でゲーム本来の長さ、0では約3秒で明ける。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NoGrassName"
+msgid "No grass under buildings"
+msgstr "建物の下に草を生やさない"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NoGrassTip"
+msgid "Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Plants on cliffs and rocks stay."
+msgstr "草や小さな植物が土台、機械、その他の建物を突き抜けて生えなくなる。解体するかオフにすると元に戻る。崖や岩の植物は残る。"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,Off"
@@ -371,6 +441,76 @@ msgid "/time - Open the time of day window. Or: /time 12:00, /time lock, /time u
 msgstr "/time - 時刻のウィンドウを開く。または: /time 12:00、/time lock、/time unlock"
 
 #: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeAccelerationName"
+msgid "Hypertube acceleration (%)"
+msgstr "ハイパーチューブの加速（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeAccelerationTip"
+msgid "How quickly hypertubes speed you up. 100 is the game's own."
+msgstr "ハイパーチューブで加速する速さ。100でゲーム本来の値。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeBendsName"
+msgid "Hypertube slowdown in bends (%)"
+msgstr "ハイパーチューブのカーブでの減速（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeBendsTip"
+msgid "How much bends slow you down in a hypertube. 100 is the game's own, 0 is not at all."
+msgstr "ハイパーチューブのカーブで減速する度合い。100でゲーム本来の値、0で影響なし。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeExitName"
+msgid "Leave hypertubes anywhere"
+msgstr "どこでもハイパーチューブから出る"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeExitTip"
+msgid "Press K inside a hypertube to drop out of it right there. You can change the key in the game's key settings."
+msgstr "ハイパーチューブの中でKを押すと、その場で外に出る。キーはゲームのキー設定で変更できる。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeFrictionName"
+msgid "Hypertube friction (%)"
+msgstr "ハイパーチューブの摩擦（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeFrictionTip"
+msgid "How much hypertubes slow you down as you go faster. 100 is the game's own, 0 is not at all."
+msgstr "ハイパーチューブで速度が上がるほど減速させる力。100でゲーム本来の値、0で影響なし。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeGravityName"
+msgid "Hypertube gravity (%)"
+msgstr "ハイパーチューブの重力（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeGravityTip"
+msgid "How much you slow down going up and speed up going down in a hypertube. 100 is the game's own, 0 is not at all."
+msgstr "ハイパーチューブの上りで減速し、下りで加速する度合い。100でゲーム本来の値、0で影響なし。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeSpeedName"
+msgid "Hypertube lowest speed (%)"
+msgstr "ハイパーチューブの最低速度（%）"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeSpeedTip"
+msgid "The slowest you can go in a hypertube, which is also how fast you climb in one. 100 is the game's own speed."
+msgstr "ハイパーチューブ内での最低速度。上り坂を登る速さでもある。100でゲーム本来の速度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TwoWayName"
+msgid "Zoop two ways at once"
+msgstr "2方向へ同時にズープ"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TwoWayTip"
+msgid "Zoop foundations, ramps and walkways forward and sideways at the same time, and walls sideways and up, to place a whole floor or wall in one go. Applies the next time you pick a building."
+msgstr "土台、スロープ、歩廊は前と横へ、壁は横と上へ同時にズープし、床や壁の全面を一度に設置できる。次に建物を選んだときから適用される。"
+
+#: Hypertweaks.cpp
 msgctxt "Hypertweaks,WaitName"
 msgid "Healing wait after damage (%)"
 msgstr "被ダメージ後の回復待ち時間（%）"
@@ -439,4 +579,14 @@ msgstr "ジップラインの速度（%）"
 msgctxt "Hypertweaks,ZiplineTip"
 msgid "How fast players ride ziplines. 100 is the game's own speed."
 msgstr "プレイヤーがジップラインで移動する速さ。100でゲーム本来の速度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZoopName"
+msgid "Longest zoop"
+msgstr "ズープの最大数"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZoopTip"
+msgid "How many buildings one zoop can place in a row. Anything below the game's own limit changes nothing. 0 is off. A big zoop can freeze the game for a moment. Applies the next time you pick a building."
+msgstr "1回のズープで1列に設置できる建物の数。ゲーム本来の上限を下回る値では何も変わらない。0でオフ。大きなズープではゲームが一瞬止まることがある。次に建物を選んだときから適用される。"
 

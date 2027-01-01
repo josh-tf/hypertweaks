@@ -36,6 +36,20 @@ enum ESetting : int32
     RadiationDamage, // % of the game's
     Regrowth,        // % of the days the game's plants take to grow back
     RespawnHealth,   // % of full health after dying, if above the game's own
+    FineRotation,    // 1: foundations turn a degree at a time while fine rotating
+    ZoopLength,      // most buildings in one row of a zoop, if above the game's own
+    TwoWayZoop,      // 1: a zoop can go two ways at once
+    TubeSpeed,       // % of the game's slowest hypertube speed
+    TubeAcceleration, // % of how fast hypertubes speed you up
+    TubeGravity,     // % of how much slopes slow you down and speed you up in a hypertube
+    TubeFriction,    // % of the game's
+    TubeBends,       // % of how much bends slow you down in a hypertube
+    TubeExit,        // 1: a key leaves a hypertube anywhere
+    HoverRange,      // % of how far from a power connection the hoverpack works
+    HoverAcceleration, // % of the game's
+    HoverSprint,     // % of the game's hoverpack sprinting speed
+    HoverBraking,    // % of the game's hoverpack friction
+    NoGrass,         // 1: no grass grows under foundations and buildings
     SettingCount
 };
 
@@ -46,7 +60,7 @@ struct FSettingInfo
 };
 
 constexpr FSettingInfo SettingInfo[SettingCount] = {
-    {TEXT("Hypertweaks.InventorySlots"), 0.f, 0.f, 300.f},
+    {TEXT("Hypertweaks.InventorySlots"), 0.f, 0.f, 500.f},
     {TEXT("Hypertweaks.StackMultiplier"), 1.f, 1.f, 100.f},
     {TEXT("Hypertweaks.FallDamage"), 100.f, 0.f, 100.f},
     {TEXT("Hypertweaks.RegenSpeed"), 100.f, 100.f, 2000.f},
@@ -77,6 +91,20 @@ constexpr FSettingInfo SettingInfo[SettingCount] = {
     {TEXT("Hypertweaks.RadiationDamage"), 100.f, 0.f, 100.f},
     {TEXT("Hypertweaks.Regrowth"), 100.f, 0.f, 100.f},
     {TEXT("Hypertweaks.RespawnHealth"), 0.f, 0.f, 100.f},
+    {TEXT("Hypertweaks.FineRotation"), 0.f, 0.f, 1.f},
+    {TEXT("Hypertweaks.ZoopLength"), 0.f, 0.f, 50.f}, // two ways that is 2,500 buildings, all made in one frame
+    {TEXT("Hypertweaks.TwoWayZoop"), 0.f, 0.f, 1.f},
+    {TEXT("Hypertweaks.TubeSpeed"), 100.f, 100.f, 2000.f},
+    {TEXT("Hypertweaks.TubeAcceleration"), 100.f, 100.f, 2000.f},
+    {TEXT("Hypertweaks.TubeGravity"), 100.f, 0.f, 200.f},
+    {TEXT("Hypertweaks.TubeFriction"), 100.f, 0.f, 100.f},
+    {TEXT("Hypertweaks.TubeBends"), 100.f, 0.f, 100.f},
+    {TEXT("Hypertweaks.TubeExit"), 0.f, 0.f, 1.f},
+    {TEXT("Hypertweaks.HoverRange"), 100.f, 100.f, 1000.f},
+    {TEXT("Hypertweaks.HoverAcceleration"), 100.f, 100.f, 1000.f},
+    {TEXT("Hypertweaks.HoverSprint"), 100.f, 100.f, 500.f},
+    {TEXT("Hypertweaks.HoverBraking"), 100.f, 100.f, 1000.f},
+    {TEXT("Hypertweaks.NoGrass"), 0.f, 0.f, 1.f},
 };
 
 extern float CurrentSettings[SettingCount];

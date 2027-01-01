@@ -12,7 +12,7 @@ public class Hypertweaks : ModuleRules
             "InputCore", "Slate", "SlateCore", "UMG", "NetCore", "PhysicsCore",
             "DeveloperSettings", "GeometryCollectionEngine", "AnimGraphRuntime", "AssetRegistry",
             "NavigationSystem", "AIModule", "GameplayTasks", "RenderCore", "CinematicCamera",
-            "Foliage", "GameplayTags", "EnhancedInput"
+            "Foliage", "Landscape", "GameplayTags", "EnhancedInput"
         });
         // scripts/self-test.sh: the in-game checks (Private/SelfTest.cpp) are compiled into test builds only.
         bool SelfTest = System.Environment.GetEnvironmentVariable("HYPERTWEAKS_SELFTEST") == "1";

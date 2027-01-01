@@ -4,6 +4,7 @@
 #include "Command/ChatCommandLibrary.h"
 #include "Equipment/FGBuildGun.h"
 #include "FGBuildableSubsystem.h"
+#include "Grass.h"
 #include "FGJumpingStilts.h"
 #include "FGPowerConnectionComponent.h"
 #include "FGRecipe.h"
@@ -116,6 +117,125 @@ struct FHypertweaksSelfTest
         const float Before = Player->GetHealthComponent()->GetCurrentHealth();
         Player->TickHealthGeneration(Seconds);
         return Player->GetHealthComponent()->GetCurrentHealth() - Before;
+    }
+
+    static UClass *Foundation() { return LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Buildings/Foundations/Recipe_Foundation_8x1_01.Recipe_Foundation_8x1_01_C")); }
+    // One preview of each kind that zoops: how far it goes, and whether two ways fill a whole rectangle.
+    static void Zoops(AHypertweaksSubsystem *Mod)
+    {
+        const auto Distinct = [](const TArray<FTransform> &All) {
+            TSet<FIntVector> Places = {FIntVector::ZeroValue}; // the first one, which is not in the list
+            for (const FTransform &One : All)
+                Places.Add(FIntVector(One.GetLocation().GridSnap(1.)));
+            return Places.Num();
+        };
+        TSet<UClass *> Kinds;
+        const auto Test = [&](UClass *Recipe) {
+            const auto Make = [&](float Longest, float TwoWays) {
+                CurrentSettings[ZoopLength] = Longest;
+                CurrentSettings[TwoWayZoop] = CurrentSettings[FineRotation] = TwoWays;
+                auto *Hologram = Cast<AFGBuildableHologram>(AFGHologram::SpawnHologramFromRecipe(Recipe, Mod, FVector(0., 0., 50000.)));
+                return Hologram;
+            };
+            AFGBuildableHologram *Own = Make(0.f, 0.f);
+            const bool bWall = Own && Own->IsA<AFGWallHologram>();
+            UClass *Kind = !Own ? nullptr : bWall ? AFGWallHologram::StaticClass() : Own->IsA<AFGWalkwayHologram>() ? AFGWalkwayHologram::StaticClass() : Own->IsA<AFGRampHologram>() ? AFGRampHologram::StaticClass() : Own->IsA<AFGFoundationHologram>() ? AFGFoundationHologram::StaticClass() : nullptr;
+            const bool bSideways = Own && FHypertweaksAccess::ZoopsSideways(Own);
+            if (Kind && Own->GetMaxZoopAmount() > 0 && !bSideways)
+                UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST the game does not zoop %s sideways"), *Recipe->GetName());
+            if (!Kind || !bSideways || Own->GetMaxZoopAmount() <= 0 || Kinds.Contains(Kind))
+            {
+                if (Own)
+                    Own->Destroy();
+                return;
+            }
+            Kinds.Add(Kind);
+            const FString Name = Recipe->GetName();
+            const int32 Most = Own->GetMaxZoopAmount();
+            const FIntVector Way = bWall ? FIntVector(0, 3, 2) : FIntVector(3, 2, 0);
+            const int32 OwnRow = Distinct(FHypertweaksAccess::Zoop(Own, FIntVector(0, 1000, 0)));
+            const int32 OwnBoth = Distinct(FHypertweaksAccess::Zoop(Own, Way));
+            AFGBuildableHologram *Longer = Make(30.f, 0.f), *Shorter = Make(2.f, 0.f), *Both = Make(30.f, 1.f);
+            const int32 Row = Distinct(FHypertweaksAccess::Zoop(Longer, FIntVector(0, 1000, 0)));
+            const TArray<FTransform> Grid = FHypertweaksAccess::Zoop(Both, Way);
+            Check(OwnRow == Most + 1 && Row == 30 && Shorter->GetMaxZoopAmount() == Most, FString::Printf(TEXT("%s (%s) zoops %d, set to 30 %d, set to 2 %d"), *Name, *Kind->GetName(), OwnRow, Row, Shorter->GetMaxZoopAmount() + 1));
+            Check(Grid.Num() == 11 && Distinct(Grid) == 12, FString::Printf(TEXT("%s zooped 4 by 3: %d buildings on %d places, without the setting on %d"), *Name, Grid.Num() + 1, Distinct(Grid), OwnBoth));
+            const int32 Line = Distinct(FHypertweaksAccess::Zoop(Both, FIntVector(0, 4, 0)));
+            Check(Line == 5, FString::Printf(TEXT("%s one way still makes a line: %d"), *Name, Line));
+            if (Kind == AFGFoundationHologram::StaticClass())
+            {
+                auto *Floor = CastChecked<AFGFoundationHologram>(Both), *Plain = CastChecked<AFGFoundationHologram>(Own);
+                const FVector Spot(3 * 800., -2 * 800., 0.);
+                const int32 Aimed = FHypertweaksAccess::ZoopTo(Floor, Spot).Num() + 1;
+                CurrentSettings[TwoWayZoop] = 0.f;
+                const int32 OwnAimed = FHypertweaksAccess::ZoopTo(Plain, Spot).Num() + 1;
+                CurrentSettings[TwoWayZoop] = 1.f;
+                Check(Aimed == 12 && OwnAimed < 12, FString::Printf(TEXT("aiming 3 forward and 2 left makes %d foundations, without the setting %d"), Aimed, OwnAimed));
+                const int32 Far = FHypertweaksAccess::ZoopTo(Floor, FVector(500000., 500000., 0.)).Num() + 1;
+                Check(Far == 900, FString::Printf(TEXT("aiming very far makes %d, 30 by 30"), Far));
+                Check(FHypertweaksAccess::FineStep(Floor) == 1 && FHypertweaksAccess::FineStep(Plain) > 1, FString::Printf(TEXT("fine rotation by %d degrees, set %d"), FHypertweaksAccess::FineStep(Plain), FHypertweaksAccess::FineStep(Floor)));
+            }
+            for (AFGBuildableHologram *One : {Own, Longer, Shorter, Both})
+                One->Destroy();
+        };
+        Test(Foundation());
+        TArray<UClass *> Recipes;
+        GetDerivedClasses(UFGRecipe::StaticClass(), Recipes);
+        for (UClass *Recipe : Recipes)
+            if (const FString Name = Recipe->GetName(); Kinds.Num() < 4 && !Name.StartsWith(TEXT("SKEL_")) && (Name.Contains(TEXT("Ramp")) || Name.Contains(TEXT("Wall")) || Name.Contains(TEXT("Walk"))))
+                Test(Recipe);
+        CurrentSettings[ZoopLength] = CurrentSettings[TwoWayZoop] = CurrentSettings[FineRotation] = 0.f;
+        Check(Kinds.Num() == 4, FString::Printf(TEXT("tested %d of 4 kinds of building that zoop two ways"), Kinds.Num()));
+    }
+    // Server or not: which boxes there would be. Whether grass goes can only be seen in the game.
+    static void Grass(AHypertweaksSubsystem *Mod)
+    {
+        const FBox Size(FVector(-400., -400., 0.), FVector(400., 400., 100.));
+        const auto Area = [](const TArray<FBox> &Boxes) {
+            double Sum = 0.;
+            for (const FBox &Box : Boxes)
+                Sum += Box.GetSize().X * Box.GetSize().Y;
+            return Sum;
+        };
+        for (const float Yaw : {0.f, 90.f, 45.f, 10.f})
+        {
+            TArray<FBox> Boxes;
+            for (int32 Index = 0; Index < 400; ++Index)
+            {
+                const FRotator Turn(0., Yaw, 0.);
+                AddFootprint(Boxes, Size, FTransform(Turn, Turn.RotateVector(FVector(Index % 20 * 800., Index / 20 * 800., 0.))));
+            }
+            const int32 Before = Boxes.Num();
+            JoinBoxes(Boxes);
+            const double Share = Area(Boxes) / (16000. * 16000.);
+            Check(FMath::Abs(Share - 1.) < 0.02 && (Yaw == 0.f || Yaw == 90.f ? Boxes.Num() == 1 : Boxes.Num() < 400), FString::Printf(TEXT("a floor of 400 turned %.0f degrees: %d boxes joined into %d, covering %.3f of it"), Yaw, Before, Boxes.Num(), Share));
+        }
+        // A real foundation and a machine, then neither.
+        UWorld *World = Mod->GetWorld();
+        const FVector Place(1234., 5678., 60000.);
+        const auto Covered = [&](const FVector &Where) {
+            return BoxesWithoutGrass(World).ContainsByPredicate([&](const FBox &Box) { return Box.IsInside(Where); });
+        };
+        UClass *MachineClass = LoadClass<AFGBuildable>(nullptr, TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Build_ConstructorMk1.Build_ConstructorMk1_C"));
+        auto *Machine = AFGBuildableSubsystem::Get(World)->BeginSpawnBuildable(MachineClass, FTransform(Place));
+        Machine->FinishSpawning(FTransform(Place));
+        const bool bMachine = Covered(Place + FVector(0., 0., -50.)), bBeside = Covered(Place + FVector(3000., 0., 0.));
+        Machine->Destroy();
+        Check(bMachine && !bBeside && !Covered(Place), FString::Printf(TEXT("grass under a machine kept away %d, beside it %d, dismantled %d"), bMachine, bBeside, Covered(Place)));
+        auto *Light = AFGLightweightBuildableSubsystem::Get(World);
+        UClass *FloorClass = LoadClass<AFGBuildable>(nullptr, TEXT("/Game/FactoryGame/Buildable/Building/Foundation/Build_Foundation_8x1_01.Build_Foundation_8x1_01_C"));
+        FFactoryCustomizationData Paint;
+        FRuntimeBuildableInstanceData Piece(FTransform(Place), Paint, Foundation(), nullptr);
+        const int32 Index = Light && FloorClass ? Light->AddFromBuildableInstanceData(FloorClass, Piece) : INDEX_NONE;
+        const bool bFloor = Covered(Place);
+        if (Index != INDEX_NONE)
+            Light->RemoveByInstanceIndex(FloorClass, Index);
+        Check(bFloor && !Covered(Place), FString::Printf(TEXT("grass under a foundation kept away %d, dismantled %d"), bFloor, Covered(Place)));
+        const double Start = FPlatformTime::Seconds();
+        Mod->UpdateGrass();
+        const int32 Boxes = Mod->GrassBoxes.Num();
+        Mod->ClearGrass();
+        UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST %d boxes without grass in %.1f ms"), Boxes, (FPlatformTime::Seconds() - Start) * 1000.);
     }
 
     static void Run(AHypertweaksSubsystem *Mod)
@@ -363,6 +483,35 @@ struct FHypertweaksSelfTest
                 UE_LOG(LogHypertweaks, Display, TEXT("SELFTEST landing a %.0f%% jump: %d damage, with Blade Runners' 1.5x speed %d"), Height,
                        Player->CalculateFallDamage(-Movement->JumpZVelocity * FMath::Sqrt(Height / 100.f)),
                        Player->CalculateFallDamage(-1.5f * Movement->JumpZVelocity * FMath::Sqrt(Height / 100.f)));
+            // Hypertubes
+            const FPlayerPipeHyperData &Tube = Movement->GetPipeHyperDataRef();
+            const auto Tubes = [&] { return TArray<float>{Tube.mMinPipeSpeed, Tube.mPipeConstantAcceleration, Tube.mPipeGravityStrength, Tube.mPipeFriction, Tube.mPipeCurveDamping}; };
+            const TArray<float> OwnTubes = Tubes();
+            const ESetting TubeSettings[] = {TubeSpeed, TubeAcceleration, TubeGravity, TubeFriction, TubeBends};
+            const float TubeValues[] = {300.f, 200.f, 50.f, 0.f, 0.f};
+            for (int32 Setting = 0; Setting < 5; ++Setting)
+            {
+                Set(Mod, TubeSettings[Setting], TubeValues[Setting]);
+                Mod->Apply();
+                const TArray<float> Now = Tubes();
+                bool bOnlyThis = true;
+                for (int32 Index = 0; Index < 5; ++Index)
+                    bOnlyThis &= OwnTubes[Index] > 0.f && FMath::IsNearlyEqual(Now[Index], OwnTubes[Index] * (Index == Setting ? TubeValues[Setting] / 100.f : 1.f), OwnTubes[Index] * 0.001f);
+                Check(bOnlyThis, FString::Printf(TEXT("%s at %.0f%% changes only: %.2f to %.2f"), SettingInfo[TubeSettings[Setting]].Key + 12, TubeValues[Setting], OwnTubes[Setting], Now[Setting]));
+                Set(Mod, TubeSettings[Setting], 100.f);
+            }
+            Check(Tubes() == OwnTubes, TEXT("hypertubes back to the game's"));
+            const auto InTube = [&](float Setting) {
+                CurrentSettings[TubeExit] = Setting;
+                Movement->SetMovementMode(MOVE_Custom, uint8(ECustomMovementMode::CMM_PipeHyper));
+                const bool bIn = Movement->IsInHyperPipe();
+                FHypertweaksAccess::LeaveTube(Player);
+                CurrentSettings[TubeExit] = 0.f;
+                return FIntPoint(bIn, Movement->IsInHyperPipe());
+            };
+            const FIntPoint Stay = InTube(0.f), Leave = InTube(1.f);
+            Check(Stay == FIntPoint(1, 1) && Leave == FIntPoint(1, 0) && Movement->MovementMode == MOVE_Falling, FString::Printf(TEXT("the leave key: off, still in the tube %d; on, %d"), Stay.Y, Leave.Y));
+
             auto *Pack = SpawnEquipment<AFGHoverPack>(World, Player);
             Check(Pack != nullptr, TEXT("spawned a hoverpack"));
             if (Pack)
@@ -373,8 +522,19 @@ struct FHypertweaksSelfTest
                 Check(Hover > 0.f && Pack->GetHoverSpeed(false) == Hover * 2.f && Pack->GetHoverAccelerationSpeed(false) == Accelerate * 2.f,
                       FString::Printf(TEXT("hoverpack %.0f to %.0f"), Hover, Pack->GetHoverSpeed(false)));
                 CurrentSettings[FlySpeed] = 100.f;
+                const FVector Extras = FHypertweaksAccess::HoverExtras(Pack);
+                CurrentSettings[HoverSprint] = 200.f;
+                CurrentSettings[HoverBraking] = 150.f;
+                CurrentSettings[HoverRange] = 500.f;
+                CurrentSettings[HoverAcceleration] = 300.f;
                 Pack->Tick(0.01f);
-                Check(Pack->GetHoverSpeed(false) == Hover, TEXT("hoverpack back to the game's"));
+                const FVector More = FHypertweaksAccess::HoverExtras(Pack);
+                Check(Extras.GetMin() > 0. && More.Equals(Extras * FVector(2., 1.5, 5.), 0.01) && FMath::IsNearlyEqual(Pack->GetHoverAccelerationSpeed(false), Accelerate * 3.f, 1.f) && Pack->GetHoverSpeed(false) == Hover,
+                      FString::Printf(TEXT("hoverpack sprint, braking and range %s to %s, acceleration %.0f to %.0f"), *Extras.ToString(), *More.ToString(), Accelerate, Pack->GetHoverAccelerationSpeed(false)));
+                for (const ESetting Setting : {HoverSprint, HoverBraking, HoverRange, HoverAcceleration})
+                    CurrentSettings[Setting] = 100.f;
+                Pack->Tick(0.01f);
+                Check(Pack->GetHoverSpeed(false) == Hover && FHypertweaksAccess::HoverExtras(Pack) == Extras, TEXT("hoverpack back to the game's"));
                 Pack->Destroy();
             }
             auto *Stilts = SpawnEquipment<AFGJumpingStilts>(World, Player);
@@ -686,6 +846,8 @@ struct FHypertweaksSelfTest
             for (AFGBuildable *Pole : Poles)
                 Pole->Destroy();
         }
+        Zoops(Mod);
+        Grass(Mod);
         Mod->SetTime(21.f);
         Mod->LockTime(true);
         Mod->SetWeather(EHypertweaksWeather::Rain);

@@ -47,6 +47,12 @@ enum class EHypertweaksWeather : uint8
     Storm,
 };
 
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksGrassBox : public UObject
+{
+    GENERATED_BODY()
+};
+
 /** Applies this save's settings when it loads and when one changes, and sends them to clients. Never ticks. */
 UCLASS()
 class HYPERTWEAKS_API AHypertweaksSubsystem : public AModSubsystem, public IFGSaveInterface
@@ -80,12 +86,21 @@ class HYPERTWEAKS_API AHypertweaksSubsystem : public AModSubsystem, public IFGSa
     void ApplySlots();
     void ApplyPurity();
     void ApplySpeeds();
+    /** This machine only: keeps grass from growing under what is built. Runs every two seconds while the setting is on. */
+    void UpdateGrass();
+    void ClearGrass();
     void OnSetting(FString Id, FVariant Value);
     UFUNCTION()
     void OnSlotsUnlocked(int32 NewTotal);
     UFUNCTION()
     void OnRep_Settings();
     FTimerHandle SettingsTimer;
+    FTimerHandle GrassTimer;
+    /** One for each box without grass: the engine keeps each box under an object. */
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UHypertweaksGrassBox>> GrassBoxes;
+    /** What was built when the boxes were made. */
+    uint64 GrassBuilt = 0;
     /** The day or night length isn't the game's own. */
     bool bTimeChanged = false;
     /** Plants don't take the game's own time to grow back. */
@@ -130,7 +145,7 @@ class HYPERTWEAKS_API AHypertweaksWeatherCommand : public AHypertweaksTimeComman
     virtual bool Run(AHypertweaksSubsystem *Subsystem, const FString &Text) override { return Subsystem->WeatherCommand(Text); }
 };
 
-/** What the time window asks of the server. Anyone may, as with the settings: SML lets every player change those. */
+/** What the time window and the hypertube key ask of the server. Anyone may, as with the settings: SML lets every player change those. */
 UCLASS()
 class HYPERTWEAKS_API UHypertweaksRemoteCallObject : public UFGRemoteCallObject
 {
@@ -145,6 +160,8 @@ class HYPERTWEAKS_API UHypertweaksRemoteCallObject : public UFGRemoteCallObject
     void Server_LockTime(AHypertweaksSubsystem *Subsystem, bool bLock);
     UFUNCTION(Server, Reliable)
     void Server_SetWeather(AHypertweaksSubsystem *Subsystem, EHypertweaksWeather Weather);
+    UFUNCTION(Server, Reliable)
+    void Server_LeaveTube();
 
   private:
     UPROPERTY(Replicated)

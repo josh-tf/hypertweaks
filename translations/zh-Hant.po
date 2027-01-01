@@ -51,6 +51,16 @@ msgid "Damage players take from falling. 100 is the game's own, 0 is none."
 msgstr "玩家墜落時受到的傷害。100 為遊戲本身的數值，0 為無傷害。"
 
 #: Hypertweaks.cpp
+msgctxt "Hypertweaks,FineRotationName"
+msgid "Rotate foundations by 1°"
+msgstr "基板每次旋轉 1°"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FineRotationTip"
+msgid "Foundations and ramps turn one degree at a time while you hold the key that snaps to guidelines and scroll. Applies the next time you pick a building."
+msgstr "按住對齊參考線的按鍵並滾動滾輪時，基板和坡道每次旋轉 1 度。下次選擇建築時生效。"
+
+#: Hypertweaks.cpp
 msgctxt "Hypertweaks,FlyName"
 msgid "Flying speed (%)"
 msgstr "飛行速度 (%)"
@@ -59,6 +69,46 @@ msgstr "飛行速度 (%)"
 msgctxt "Hypertweaks,FlyTip"
 msgid "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
 msgstr "玩家使用懸浮背包或在遊戲飛行模式下的飛行速度。100 為遊戲本身的速度。噴射背包不受影響。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverAccelerationName"
+msgid "Hoverpack acceleration (%)"
+msgstr "懸浮背包加速度 (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverAccelerationTip"
+msgid "How quickly the hoverpack gets up to speed, on top of the flying speed setting. 100 is the game's own."
+msgstr "懸浮背包提速的快慢，與飛行速度設定疊加。100 為遊戲本身的數值。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverBrakingName"
+msgid "Hoverpack braking (%)"
+msgstr "懸浮背包制動 (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverBrakingTip"
+msgid "How quickly the hoverpack stops when you let go. 100 is the game's own. Higher drifts less, but also lowers the top speed unless you raise the acceleration too."
+msgstr "放開按鍵後懸浮背包停下的快慢。100 為遊戲本身的數值。數值越高漂移越少，但若不同時提高加速度，最高速度也會降低。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverRangeName"
+msgid "Hoverpack power range (%)"
+msgstr "懸浮背包供電範圍 (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverRangeTip"
+msgid "How far from a power connection the hoverpack still works. 100 is the game's own range."
+msgstr "懸浮背包距電力連接點多遠仍可運作。100 為遊戲本身的範圍。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverSprintName"
+msgid "Hoverpack sprint speed (%)"
+msgstr "懸浮背包衝刺速度 (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverSprintTip"
+msgid "How fast the hoverpack flies while you sprint, on top of the flying speed setting. 100 is the game's own."
+msgstr "衝刺時懸浮背包的飛行速度，與飛行速度設定疊加。100 為遊戲本身的速度。"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,HubName"
@@ -79,6 +129,16 @@ msgstr "跳躍高度 (%)"
 msgctxt "Hypertweaks,JumpTip"
 msgid "How high players jump. 100 is the game's own height."
 msgstr "玩家跳躍的高度。100 為遊戲本身的高度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,KeyGroup"
+msgid "Hypertweaks"
+msgstr "Hypertweaks"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,KeyLeaveTube"
+msgid "Leave the hypertube"
+msgstr "離開超疾管道"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,LadderName"
@@ -119,6 +179,16 @@ msgstr "夜晚長度 (%)"
 msgctxt "Hypertweaks,NightTip"
 msgid "How long the night lasts. 100 is the game's own length, 0 passes in about 3 seconds."
 msgstr "夜晚持續的時間。100 為遊戲本身的長度，0 則約 3 秒度過。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NoGrassName"
+msgid "No grass under buildings"
+msgstr "建築下方無草"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NoGrassTip"
+msgid "Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Plants on cliffs and rocks stay."
+msgstr "草和小型植物不再穿過基板、機器和其他建築。拆除建築或關閉此設定後會恢復。懸崖和岩石上的植物會保留。"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,Off"
@@ -371,6 +441,76 @@ msgid "/time - Open the time of day window. Or: /time 12:00, /time lock, /time u
 msgstr "/time - 開啟時間視窗。或：/time 12:00、/time lock、/time unlock"
 
 #: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeAccelerationName"
+msgid "Hypertube acceleration (%)"
+msgstr "超疾管道加速度 (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeAccelerationTip"
+msgid "How quickly hypertubes speed you up. 100 is the game's own."
+msgstr "超疾管道使你加速的快慢。100 為遊戲本身的數值。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeBendsName"
+msgid "Hypertube slowdown in bends (%)"
+msgstr "超疾管道彎道減速 (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeBendsTip"
+msgid "How much bends slow you down in a hypertube. 100 is the game's own, 0 is not at all."
+msgstr "超疾管道彎道使你減速的程度。100 為遊戲本身的數值，0 為無影響。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeExitName"
+msgid "Leave hypertubes anywhere"
+msgstr "隨處離開超疾管道"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeExitTip"
+msgid "Press K inside a hypertube to drop out of it right there. You can change the key in the game's key settings."
+msgstr "在超疾管道中按 K 即可就地離開。可在遊戲的按鍵設定中更改此鍵。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeFrictionName"
+msgid "Hypertube friction (%)"
+msgstr "超疾管道摩擦 (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeFrictionTip"
+msgid "How much hypertubes slow you down as you go faster. 100 is the game's own, 0 is not at all."
+msgstr "速度越快，超疾管道使你減速的程度。100 為遊戲本身的數值，0 為無影響。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeGravityName"
+msgid "Hypertube gravity (%)"
+msgstr "超疾管道重力 (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeGravityTip"
+msgid "How much you slow down going up and speed up going down in a hypertube. 100 is the game's own, 0 is not at all."
+msgstr "在超疾管道中上坡減速、下坡加速的程度。100 為遊戲本身的數值，0 為無影響。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeSpeedName"
+msgid "Hypertube lowest speed (%)"
+msgstr "超疾管道最低速度 (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeSpeedTip"
+msgid "The slowest you can go in a hypertube, which is also how fast you climb in one. 100 is the game's own speed."
+msgstr "在超疾管道中的最低速度，也是向上爬升的速度。100 為遊戲本身的速度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TwoWayName"
+msgid "Zoop two ways at once"
+msgstr "雙向連續建造"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TwoWayTip"
+msgid "Zoop foundations, ramps and walkways forward and sideways at the same time, and walls sideways and up, to place a whole floor or wall in one go. Applies the next time you pick a building."
+msgstr "基板、坡道和走道可同時向前和向側面連續建造 (Zoop)，牆壁可同時向側面和向上，一次放置整塊地板或整面牆。下次選擇建築時生效。"
+
+#: Hypertweaks.cpp
 msgctxt "Hypertweaks,WaitName"
 msgid "Healing wait after damage (%)"
 msgstr "受傷後恢復等待時間 (%)"
@@ -439,4 +579,14 @@ msgstr "電纜飛索速度 (%)"
 msgctxt "Hypertweaks,ZiplineTip"
 msgid "How fast players ride ziplines. 100 is the game's own speed."
 msgstr "玩家使用電纜飛索的速度。100 為遊戲本身的速度。"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZoopName"
+msgid "Longest zoop"
+msgstr "最長連續建造"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZoopTip"
+msgid "How many buildings one zoop can place in a row. Anything below the game's own limit changes nothing. 0 is off. A big zoop can freeze the game for a moment. Applies the next time you pick a building."
+msgstr "一次連續建造 (Zoop) 在一排中可放置的建築數量。低於遊戲本身上限的數值無效。0 為關閉。大規模連續建造可能使遊戲短暫停頓。下次選擇建築時生效。"
 

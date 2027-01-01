@@ -5,7 +5,7 @@ Bigger inventory and stacks, longer belts, faster crafting and movement, time an
 
 **Quality of life tweaks in one mod, all off until you change one.**
 
-31 settings for your inventory, health, building, movement and more, plus chat commands for the time and weather. Use one or use them all: each is kept in the save, and the host's settings apply to everyone.
+45 settings for your inventory, health, building, movement and more, plus chat commands for the time and weather. Use one or use them all: each is kept in the save, and the host's settings apply to everyone.
 
 ## Quick start
 
@@ -20,7 +20,7 @@ Until you change it, a percentage is 100 (0 for health after dying) and everythi
 
 | Setting | Range | What it does |
 | --- | --- | --- |
-| **Extra inventory slots** | 0 to 300 | Added to the slots you have unlocked, for every player. |
+| **Extra inventory slots** | 0 to 500 | Added to the slots you have unlocked, for every player. |
 | **Stack size multiplier** | 1 to 100 | Bigger stacks everywhere, machines and vehicles included. Not fluids or equipment. |
 
 ### Health
@@ -53,6 +53,9 @@ Until you change it, a percentage is 100 (0 for health after dying) and everythi
 | **Longest power line** | 0 to 1,000 m | Between power towers too. |
 | **Power lines per connection** | 0 to 100 | On power poles, machines and every other power connection. |
 | **Mass dismantle limit** | 0 to 1,000 | The game stops at 50. |
+| **Rotate foundations by 1°** | off or on | Foundations and ramps turn one degree at a time while you hold the key that snaps to guidelines and scroll. |
+| **Longest zoop** | 0 to 50 | How many buildings one zoop can place in a row. Below the game's own limit it changes nothing. A big zoop can freeze the game for a moment. |
+| **Zoop two ways at once** | off or on | Zoop foundations, ramps and walkways forward and sideways at the same time, and walls sideways and up, for a whole floor or wall in one go. |
 
 These lengths and limits only ever raise the game's own; a lower number changes nothing.
 
@@ -67,6 +70,21 @@ These lengths and limits only ever raise the game's own; a lower number changes 
 | **Flying speed** | 100 to 500% | Hoverpacks and the game's flight mode, not jetpacks. |
 | **Reach** | 100 to 500% | How far away you can use, open and pick up things. Building and dismantling don't change. |
 
+### Hypertubes and hoverpack
+
+| Setting | Range | What it does |
+| --- | --- | --- |
+| **Hypertube lowest speed** | 100 to 2,000% | The slowest you can go in a hypertube, which is also how fast you climb in one. |
+| **Hypertube acceleration** | 100 to 2,000% | How quickly hypertubes speed you up. |
+| **Hypertube gravity** | 0 to 200% | How much you slow down going up and speed up going down. 0 is not at all. |
+| **Hypertube friction** | 0 to 100% | How much hypertubes slow you down as you go faster. 0 is not at all. |
+| **Hypertube slowdown in bends** | 0 to 100% | How much bends slow you down. 0 is not at all. |
+| **Leave hypertubes anywhere** | off or on | Press K inside a hypertube to drop out of it right there. You can change the key in the game's key settings. |
+| **Hoverpack power range** | 100 to 1,000% | How far from a power connection the hoverpack still works. |
+| **Hoverpack acceleration** | 100 to 1,000% | How quickly the hoverpack gets up to speed, on top of the flying speed setting. |
+| **Hoverpack sprint speed** | 100 to 500% | How fast the hoverpack flies while you sprint, on top of the flying speed setting. |
+| **Hoverpack braking** | 100 to 1,000% | How quickly the hoverpack stops when you let go. Higher drifts less, but also lowers the top speed unless you raise the acceleration too. |
+
 ### World
 
 | Setting | Range | What it does |
@@ -75,6 +93,7 @@ These lengths and limits only ever raise the game's own; a lower number changes 
 | **Day length** | 10 to 1,000% | |
 | **Night length** | 0 to 1,000% | 0 passes in about 3 seconds. |
 | **Plant regrowth time** | 0 to 100% | For berries, nuts, mushrooms and other plants you pick. 0 is the next day. |
+| **No grass under buildings** | off or on | Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Plants on cliffs and rocks stay. |
 
 ### Chainsaw
 
@@ -103,7 +122,7 @@ Settings apply straight away, except:
 
 - **Stack size:** save and load afterwards, so machines and items already on belts pick it up.
 - **HUB pod return time and MAM research time:** apply from the next launch or research you start.
-- **Lengths, belts without poles, pipes without supports and mass dismantle:** apply the next time you pick that building or switch to dismantling.
+- **Lengths, zoop, foundation rotation, belts without poles, pipes without supports and mass dismantle:** apply the next time you pick that building or switch to dismantling.
 
 **Nothing is deleted when you turn a setting down.** Extra slots stay up to your last full one, overfull stacks stay until you use them up, and anything already built stays.
 
