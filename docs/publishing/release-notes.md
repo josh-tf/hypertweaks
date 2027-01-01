@@ -9,6 +9,7 @@ Zoop whole floors, tune hypertubes and the hoverpack, and keep grass out of your
 - **Hypertubes:** set the lowest speed, acceleration, gravity, friction and slowdown in bends, and press **K** to drop out anywhere. You can change the key in the game's key settings.
 - **Hoverpack:** set its power range, acceleration, sprint speed and braking.
 - **No grass under buildings:** grass, ferns and bushes no longer grow through foundations, machines and other buildings. Trees stay.
+- **Keyboard use in the time and weather window:** Tab moves between buttons and fields, and Enter or Space presses the selected button.
 
 ## Changed
 
