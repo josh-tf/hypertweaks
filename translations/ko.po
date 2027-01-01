@@ -10,6 +10,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,BuildingHeading"
+msgid "Building"
+msgstr "건설"
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,ChainsawHeading"
+msgid "Chainsaw"
+msgstr "전기톱"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,CraftName"
 msgid "Hand crafting speed (%)"
@@ -70,6 +80,11 @@ msgctxt "Hypertweaks,FlyTip"
 msgid "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
 msgstr "플레이어가 호버팩이나 게임의 비행 모드로 나는 속도입니다. 100은 게임의 기본 속도입니다. 제트팩은 바뀌지 않습니다."
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,HealthHeading"
+msgid "Health"
+msgstr "체력"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,HoverAccelerationName"
 msgid "Hoverpack acceleration (%)"
@@ -119,6 +134,11 @@ msgstr "허브 포드 복귀 시간(%)"
 msgctxt "Hypertweaks,HubTip"
 msgid "How long the HUB's freight pod is away after a milestone. 100 is the game's own time, 0 is straight back. Applies from the next launch."
 msgstr "마일스톤 달성 후 허브의 화물 포드가 돌아오기까지 걸리는 시간입니다. 100은 게임의 기본 시간, 0은 즉시 복귀입니다. 다음 발사부터 적용됩니다."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,InventoryHeading"
+msgid "Inventory"
+msgstr "인벤토리"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,JumpName"
@@ -170,6 +190,11 @@ msgctxt "Hypertweaks,LinksTip"
 msgid "How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. 0 is off. Lines already built stay if you lower it."
 msgstr "전신주, 기계 및 기타 전원 연결부마다 연결할 수 있는 송전선 수입니다. 원래 더 많이 연결할 수 있는 것은 자체 한도를 유지합니다. 0이면 꺼집니다. 값을 낮춰도 이미 건설한 송전선은 유지됩니다."
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,MovementHeading"
+msgid "Movement and reach"
+msgstr "이동 및 상호작용 거리"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,NightName"
 msgid "Night length (%)"
@@ -209,6 +234,11 @@ msgstr "기둥 없는 벨트"
 msgctxt "Hypertweaks,PolesTip"
 msgid "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. Poles already built stay, and you can still build them on their own."
 msgstr "컨베이어 벨트를 설치할 때 양 끝의 기둥과 벽/천장 지지대를 건설하지 않으며 비용도 들지 않습니다. 이미 건설한 기둥은 유지되고, 기둥만 따로 건설할 수도 있습니다."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,ProgressHeading"
+msgid "Progress"
+msgstr "진행"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,PurityImpure"
@@ -440,6 +470,11 @@ msgctxt "Hypertweaks,TimeUsage"
 msgid "/time - Open the time of day window. Or: /time 12:00, /time lock, /time unlock"
 msgstr "/time - 시각 창을 엽니다. 또는: /time 12:00, /time lock, /time unlock"
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,TravelHeading"
+msgid "Hypertubes and hoverpack"
+msgstr "하이퍼튜브 및 호버팩"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,TubeAccelerationName"
 msgid "Hypertube acceleration (%)"
@@ -569,6 +604,11 @@ msgstr "송전선 최대 길이(m)"
 msgctxt "Hypertweaks,WireTip"
 msgid "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it."
 msgstr "송전선 하나의 최대 길이입니다. 게임의 기본 한도(100 m, 송전탑 사이는 300 m)보다 낮은 값은 효과가 없습니다. 값을 낮춰도 이미 건설한 송전선은 유지됩니다."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,WorldHeading"
+msgid "World"
+msgstr "월드"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,ZiplineName"

@@ -10,6 +10,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,BuildingHeading"
+msgid "Building"
+msgstr "Building"
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,ChainsawHeading"
+msgid "Chainsaw"
+msgstr "Chainsaw"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,CraftName"
 msgid "Hand crafting speed (%)"
@@ -70,6 +80,11 @@ msgctxt "Hypertweaks,FlyTip"
 msgid "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
 msgstr "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,HealthHeading"
+msgid "Health"
+msgstr "Health"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,HoverAccelerationName"
 msgid "Hoverpack acceleration (%)"
@@ -119,6 +134,11 @@ msgstr "HUB pod return time (%)"
 msgctxt "Hypertweaks,HubTip"
 msgid "How long the HUB's freight pod is away after a milestone. 100 is the game's own time, 0 is straight back. Applies from the next launch."
 msgstr "How long the HUB's freight pod is away after a milestone. 100 is the game's own time, 0 is straight back. Applies from the next launch."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,InventoryHeading"
+msgid "Inventory"
+msgstr "Inventory"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,JumpName"
@@ -170,6 +190,11 @@ msgctxt "Hypertweaks,LinksTip"
 msgid "How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. 0 is off. Lines already built stay if you lower it."
 msgstr "How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. 0 is off. Lines already built stay if you lower it."
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,MovementHeading"
+msgid "Movement and reach"
+msgstr "Movement and reach"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,NightName"
 msgid "Night length (%)"
@@ -209,6 +234,11 @@ msgstr "Belts without poles"
 msgctxt "Hypertweaks,PolesTip"
 msgid "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. Poles already built stay, and you can still build them on their own."
 msgstr "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. Poles already built stay, and you can still build them on their own."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,ProgressHeading"
+msgid "Progress"
+msgstr "Progress"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,PurityImpure"
@@ -440,6 +470,11 @@ msgctxt "Hypertweaks,TimeUsage"
 msgid "/time - Open the time of day window. Or: /time 12:00, /time lock, /time unlock"
 msgstr "/time - Open the time of day window. Or: /time 12:00, /time lock, /time unlock"
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,TravelHeading"
+msgid "Hypertubes and hoverpack"
+msgstr "Hypertubes and hoverpack"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,TubeAccelerationName"
 msgid "Hypertube acceleration (%)"
@@ -569,6 +604,11 @@ msgstr "Longest power line (m)"
 msgctxt "Hypertweaks,WireTip"
 msgid "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it."
 msgstr "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,WorldHeading"
+msgid "World"
+msgstr "World"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,ZiplineName"

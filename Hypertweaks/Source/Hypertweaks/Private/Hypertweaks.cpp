@@ -656,8 +656,18 @@ USMLSessionSetting *MakeSetting(UObject *Outer, int32 Index, const FText &Name, 
 {
     auto *Setting = NewObject<USMLSessionSetting>(Outer, *FString::Printf(TEXT("Setting%d"), Index));
     Setting->StrId = SettingInfo[Index].Key;
-    Setting->WidgetsToCreate = {FSettingsWidgetLocationDescriptor(UHypertweaksSettingsCategory::StaticClass(), UHypertweaksSettingsCategory::StaticClass(),
-                                                                  nullptr, float(Index))};
+    UClass *const Headings[HeadingCount] = {UHypertweaksInventoryCategory::StaticClass(),
+                                            UHypertweaksHealthCategory::StaticClass(),
+                                            UHypertweaksProgressCategory::StaticClass(),
+                                            UHypertweaksBuildingCategory::StaticClass(),
+                                            UHypertweaksMovementCategory::StaticClass(),
+                                            UHypertweaksTravelCategory::StaticClass(),
+                                            UHypertweaksWorldCategory::StaticClass(),
+                                            UHypertweaksChainsawCategory::StaticClass()};
+    const EHeading Heading = SettingInfo[Index].Heading;
+    // Sorted by heading first, as the page shows the headings in the order their settings come.
+    Setting->WidgetsToCreate = {FSettingsWidgetLocationDescriptor(UHypertweaksSettingsCategory::StaticClass(), Headings[Heading], nullptr,
+                                                                  float(Heading * SettingCount + Index))};
     Setting->ApplyType = UFGUserSettingApplyType::StaticClass();
     Setting->DisplayName = Name;
     Setting->ToolTip = Tip;

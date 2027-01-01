@@ -53,58 +53,72 @@ enum ESetting : int32
     SettingCount
 };
 
+// The headings on the settings page, in order.
+enum EHeading : int32
+{
+    InventoryHeading,
+    HealthHeading,
+    ProgressHeading,
+    BuildingHeading,
+    MovementHeading,
+    TravelHeading,
+    WorldHeading,
+    ChainsawHeading,
+    HeadingCount
+};
 struct FSettingInfo
 {
     const TCHAR *Key;
     float Default, Min, Max;
+    EHeading Heading;
 };
 
 constexpr FSettingInfo SettingInfo[SettingCount] = {
-    {TEXT("Hypertweaks.InventorySlots"), 0.f, 0.f, 500.f},
-    {TEXT("Hypertweaks.StackMultiplier"), 1.f, 1.f, 100.f},
-    {TEXT("Hypertweaks.FallDamage"), 100.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.RegenSpeed"), 100.f, 100.f, 2000.f},
-    {TEXT("Hypertweaks.RegenSlowdown"), 100.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.RegenWait"), 100.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.HubTime"), 100.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.ResearchTime"), 100.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.CraftSpeed"), 100.f, 100.f, 2000.f},
-    {TEXT("Hypertweaks.LiftHeight"), 0.f, 0.f, 1000.f},
-    {TEXT("Hypertweaks.NodePurity"), 0.f, 0.f, 3.f},
-    {TEXT("Hypertweaks.DayLength"), 100.f, 10.f, 1000.f},
-    {TEXT("Hypertweaks.NightLength"), 100.f, 0.f, 1000.f},
-    {TEXT("Hypertweaks.SplineLength"), 0.f, 0.f, 500.f},
-    {TEXT("Hypertweaks.NoPoles"), 0.f, 0.f, 1.f},
-    {TEXT("Hypertweaks.NoPipeSupports"), 0.f, 0.f, 1.f},
-    {TEXT("Hypertweaks.WireLength"), 0.f, 0.f, 1000.f},
-    {TEXT("Hypertweaks.PowerLinks"), 0.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.DismantleLimit"), 0.f, 0.f, 1000.f}, // sent to the host in one message, which holds 2048 at most
-    {TEXT("Hypertweaks.MoveSpeed"), 100.f, 100.f, 500.f},
-    {TEXT("Hypertweaks.JumpHeight"), 100.f, 100.f, 500.f},
-    {TEXT("Hypertweaks.LadderSpeed"), 100.f, 100.f, 500.f},
-    {TEXT("Hypertweaks.ZiplineSpeed"), 100.f, 100.f, 500.f},
-    {TEXT("Hypertweaks.FlySpeed"), 100.f, 100.f, 500.f},
-    {TEXT("Hypertweaks.SawRadius"), 100.f, 100.f, 1000.f},
-    {TEXT("Hypertweaks.SawTime"), 100.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.SawFuel"), 0.f, 0.f, 1.f},
-    {TEXT("Hypertweaks.Reach"), 100.f, 100.f, 500.f},
-    {TEXT("Hypertweaks.RadiationDamage"), 100.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.Regrowth"), 100.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.RespawnHealth"), 0.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.FineRotation"), 0.f, 0.f, 1.f},
-    {TEXT("Hypertweaks.ZoopLength"), 0.f, 0.f, 50.f}, // two ways that is 2,500 buildings, all made in one frame
-    {TEXT("Hypertweaks.TwoWayZoop"), 0.f, 0.f, 1.f},
-    {TEXT("Hypertweaks.TubeSpeed"), 100.f, 100.f, 2000.f},
-    {TEXT("Hypertweaks.TubeAcceleration"), 100.f, 100.f, 2000.f},
-    {TEXT("Hypertweaks.TubeGravity"), 100.f, 0.f, 200.f},
-    {TEXT("Hypertweaks.TubeFriction"), 100.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.TubeBends"), 100.f, 0.f, 100.f},
-    {TEXT("Hypertweaks.TubeExit"), 0.f, 0.f, 1.f},
-    {TEXT("Hypertweaks.HoverRange"), 100.f, 100.f, 1000.f},
-    {TEXT("Hypertweaks.HoverAcceleration"), 100.f, 100.f, 1000.f},
-    {TEXT("Hypertweaks.HoverSprint"), 100.f, 100.f, 500.f},
-    {TEXT("Hypertweaks.HoverBraking"), 100.f, 100.f, 1000.f},
-    {TEXT("Hypertweaks.NoGrass"), 0.f, 0.f, 1.f},
+    {TEXT("Hypertweaks.InventorySlots"), 0.f, 0.f, 500.f, InventoryHeading},
+    {TEXT("Hypertweaks.StackMultiplier"), 1.f, 1.f, 100.f, InventoryHeading},
+    {TEXT("Hypertweaks.FallDamage"), 100.f, 0.f, 100.f, HealthHeading},
+    {TEXT("Hypertweaks.RegenSpeed"), 100.f, 100.f, 2000.f, HealthHeading},
+    {TEXT("Hypertweaks.RegenSlowdown"), 100.f, 0.f, 100.f, HealthHeading},
+    {TEXT("Hypertweaks.RegenWait"), 100.f, 0.f, 100.f, HealthHeading},
+    {TEXT("Hypertweaks.HubTime"), 100.f, 0.f, 100.f, ProgressHeading},
+    {TEXT("Hypertweaks.ResearchTime"), 100.f, 0.f, 100.f, ProgressHeading},
+    {TEXT("Hypertweaks.CraftSpeed"), 100.f, 100.f, 2000.f, ProgressHeading},
+    {TEXT("Hypertweaks.LiftHeight"), 0.f, 0.f, 1000.f, BuildingHeading},
+    {TEXT("Hypertweaks.NodePurity"), 0.f, 0.f, 3.f, WorldHeading},
+    {TEXT("Hypertweaks.DayLength"), 100.f, 10.f, 1000.f, WorldHeading},
+    {TEXT("Hypertweaks.NightLength"), 100.f, 0.f, 1000.f, WorldHeading},
+    {TEXT("Hypertweaks.SplineLength"), 0.f, 0.f, 500.f, BuildingHeading},
+    {TEXT("Hypertweaks.NoPoles"), 0.f, 0.f, 1.f, BuildingHeading},
+    {TEXT("Hypertweaks.NoPipeSupports"), 0.f, 0.f, 1.f, BuildingHeading},
+    {TEXT("Hypertweaks.WireLength"), 0.f, 0.f, 1000.f, BuildingHeading},
+    {TEXT("Hypertweaks.PowerLinks"), 0.f, 0.f, 100.f, BuildingHeading},
+    {TEXT("Hypertweaks.DismantleLimit"), 0.f, 0.f, 1000.f, BuildingHeading}, // sent to the host in one message, which holds 2048 at most
+    {TEXT("Hypertweaks.MoveSpeed"), 100.f, 100.f, 500.f, MovementHeading},
+    {TEXT("Hypertweaks.JumpHeight"), 100.f, 100.f, 500.f, MovementHeading},
+    {TEXT("Hypertweaks.LadderSpeed"), 100.f, 100.f, 500.f, MovementHeading},
+    {TEXT("Hypertweaks.ZiplineSpeed"), 100.f, 100.f, 500.f, MovementHeading},
+    {TEXT("Hypertweaks.FlySpeed"), 100.f, 100.f, 500.f, MovementHeading},
+    {TEXT("Hypertweaks.SawRadius"), 100.f, 100.f, 1000.f, ChainsawHeading},
+    {TEXT("Hypertweaks.SawTime"), 100.f, 0.f, 100.f, ChainsawHeading},
+    {TEXT("Hypertweaks.SawFuel"), 0.f, 0.f, 1.f, ChainsawHeading},
+    {TEXT("Hypertweaks.Reach"), 100.f, 100.f, 500.f, MovementHeading},
+    {TEXT("Hypertweaks.RadiationDamage"), 100.f, 0.f, 100.f, HealthHeading},
+    {TEXT("Hypertweaks.Regrowth"), 100.f, 0.f, 100.f, WorldHeading},
+    {TEXT("Hypertweaks.RespawnHealth"), 0.f, 0.f, 100.f, HealthHeading},
+    {TEXT("Hypertweaks.FineRotation"), 0.f, 0.f, 1.f, BuildingHeading},
+    {TEXT("Hypertweaks.ZoopLength"), 0.f, 0.f, 50.f, BuildingHeading}, // two ways that is 2,500 buildings, all made in one frame
+    {TEXT("Hypertweaks.TwoWayZoop"), 0.f, 0.f, 1.f, BuildingHeading},
+    {TEXT("Hypertweaks.TubeSpeed"), 100.f, 100.f, 2000.f, TravelHeading},
+    {TEXT("Hypertweaks.TubeAcceleration"), 100.f, 100.f, 2000.f, TravelHeading},
+    {TEXT("Hypertweaks.TubeGravity"), 100.f, 0.f, 200.f, TravelHeading},
+    {TEXT("Hypertweaks.TubeFriction"), 100.f, 0.f, 100.f, TravelHeading},
+    {TEXT("Hypertweaks.TubeBends"), 100.f, 0.f, 100.f, TravelHeading},
+    {TEXT("Hypertweaks.TubeExit"), 0.f, 0.f, 1.f, TravelHeading},
+    {TEXT("Hypertweaks.HoverRange"), 100.f, 100.f, 1000.f, TravelHeading},
+    {TEXT("Hypertweaks.HoverAcceleration"), 100.f, 100.f, 1000.f, TravelHeading},
+    {TEXT("Hypertweaks.HoverSprint"), 100.f, 100.f, 500.f, TravelHeading},
+    {TEXT("Hypertweaks.HoverBraking"), 100.f, 100.f, 1000.f, TravelHeading},
+    {TEXT("Hypertweaks.NoGrass"), 0.f, 0.f, 1.f, WorldHeading},
 };
 
 extern float CurrentSettings[SettingCount];

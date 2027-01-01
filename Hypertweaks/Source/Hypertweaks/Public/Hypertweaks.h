@@ -10,13 +10,78 @@
 #include "UI/FGInteractWidget.h"
 #include "Hypertweaks.generated.h"
 
-/** Heading of the per-save settings (pause menu > Mod Savegame Settings). */
+/** Page of the per-save settings (pause menu > Mod Savegame Settings). */
 UCLASS()
 class HYPERTWEAKS_API UHypertweaksSettingsCategory : public UFGUserSettingCategory
 {
     GENERATED_BODY()
   public:
     UHypertweaksSettingsCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "SettingsCategory", "Hypertweaks"); }
+};
+
+// The headings on that page. The game wants a class for each.
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksInventoryCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksInventoryCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "InventoryHeading", "Inventory"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksHealthCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksHealthCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "HealthHeading", "Health"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksProgressCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksProgressCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "ProgressHeading", "Progress"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksBuildingCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksBuildingCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "BuildingHeading", "Building"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksMovementCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksMovementCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "MovementHeading", "Movement and reach"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksTravelCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksTravelCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "TravelHeading", "Hypertubes and hoverpack"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksWorldCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksWorldCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "WorldHeading", "World"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksChainsawCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksChainsawCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "ChainsawHeading", "Chainsaw"); }
 };
 
 UCLASS()

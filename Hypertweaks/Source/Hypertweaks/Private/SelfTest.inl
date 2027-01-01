@@ -48,6 +48,20 @@ struct FHypertweaksSelfTest
             }
         return nullptr;
     }
+    // Sorted as the page sorts them, the settings come in one block per heading.
+    static void Headings()
+    {
+        TArray<FSettingsWidgetLocationDescriptor> Places;
+        for (TObjectIterator<UHypertweaksGameInstanceModule> Module; Module; ++Module) // the running one: the default object has no settings
+            for (const USMLSessionSetting *Setting : Module->SessionSettings)
+                Places.Append(Setting->WidgetsToCreate);
+        Places.Sort([](const auto &A, const auto &B) { return A.MenuPriority < B.MenuPriority; });
+        TArray<FString> Names;
+        for (const FSettingsWidgetLocationDescriptor &Place : Places)
+            if (const FString Name = UFGCategory::GetCategoryName(Place.SubCategoryClass).ToString(); Names.IsEmpty() || Names.Last() != Name)
+                Names.Add(Name);
+        Check(Places.Num() == SettingCount && Names.Num() == HeadingCount, FString::Printf(TEXT("%d settings under %d headings: %s"), Places.Num(), Names.Num(), *FString::Join(Names, TEXT(", "))));
+    }
     // Shorter than the game's cap, longer than it, and longer with the setting raised.
     template <class T> static void Length(AHypertweaksSubsystem *Mod, const TCHAR *Name, float Short, float Long, UClass *Reason)
     {
@@ -846,6 +860,7 @@ struct FHypertweaksSelfTest
             for (AFGBuildable *Pole : Poles)
                 Pole->Destroy();
         }
+        Headings();
         Zoops(Mod);
         Grass(Mod);
         Mod->SetTime(21.f);

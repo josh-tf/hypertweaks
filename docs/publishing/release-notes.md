@@ -13,6 +13,7 @@ Zoop whole floors, tune hypertubes and the hoverpack, and keep grass out of your
 ## Changed
 
 - **Extra inventory slots** now go up to 500 (was 300).
+- The settings page now has headings: Inventory, Health, Progress, Building, Movement and reach, Hypertubes and hoverpack, World and Chainsaw.
 
 The settings are in the pause menu > **Mod Savegame Settings** > **Hypertweaks**, and do nothing until you change them.
 
