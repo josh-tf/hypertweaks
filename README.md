@@ -4,7 +4,7 @@
 
 [![Get it on ficsit.app](https://img.shields.io/badge/Get%20it%20on-ficsit.app-f28a1e?style=for-the-badge)](https://ficsit.app/mod/Hypertweaks)
 
-An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod with optional quality of life settings: a bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM and craft bench, taller conveyor lifts, longer belts, pipes, rails and power lines, belts and pipes without supports, longer days, faster movement, higher jumps, bigger mass dismantles, a stronger chainsaw, longer reach, less radiation damage, faster plant regrowth and resource node purity, plus commands for the time and weather. Each has its own setting, kept in each save, and they are all off until you change one.
+An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod with optional quality of life settings: a bigger inventory and stacks, gentler falls and healing, a faster HUB pod, MAM and craft bench, taller conveyor lifts, longer belts, pipes, rails and power lines, belts and pipes without supports, longer days, faster movement, higher jumps, bigger mass dismantles, a stronger chainsaw, longer reach, less radiation damage, faster plant regrowth, resource node purity, longer and two-way zoops, faster hypertubes, a better hoverpack and no grass under buildings, plus commands for the time and weather. Each has its own setting, kept in each save, and they are all off until you change one.
 
 Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers. In beta.
 
@@ -15,7 +15,7 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 
 | Setting | Range | Off | What it does |
 | --- | --- | --- | --- |
-| Extra inventory slots | 0 to 300 | 0 | Added to the slots you have unlocked, for every player. |
+| Extra inventory slots | 0 to 500 | 0 | Added to the slots you have unlocked, for every player. |
 | Stack size multiplier | 1 to 100 | 1 | More of each item per slot, everywhere: inventories, containers, machines and vehicles. Fluids and one-per-slot items such as equipment don't change. |
 | Fall damage (%) | 0 to 100 | 100 | Damage you take from falling. 0 is none. |
 | Health regeneration speed (%) | 100 to 2,000 | 100 | How fast you heal by yourself. |
@@ -46,12 +46,26 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 | Radiation damage (%) | 0 to 100 | 100 | Damage you take from radiation. 0 is none. |
 | Plant regrowth time (%) | 0 to 100 | 100 | How long berries, nuts, mushrooms and other plants you pick take to grow back. 0 is the next day. No days pass while the time is locked. |
 | Health after dying (%) | 0 to 100 | 0 | How much health you come back with. Below the game's own amount it changes nothing. Being revived by another player doesn't change. |
+| Rotate foundations by 1° | off or on | off | Foundations and ramps turn one degree at a time while you hold the key that snaps to guidelines and scroll. |
+| Longest zoop | 0 to 50 | 0 | How many buildings one zoop can place in a row. Below the game's own limit it changes nothing. A big zoop can freeze the game for a moment. |
+| Zoop two ways at once | off or on | off | Zoop foundations, ramps and walkways forward and sideways at the same time, and walls sideways and up, for a whole floor or wall in one go. |
+| Hypertube lowest speed (%) | 100 to 2,000 | 100 | The slowest you can go in a hypertube, which is also how fast you climb in one. |
+| Hypertube acceleration (%) | 100 to 2,000 | 100 | How quickly hypertubes speed you up. |
+| Hypertube gravity (%) | 0 to 200 | 100 | How much you slow down going up and speed up going down. 0 is not at all. |
+| Hypertube friction (%) | 0 to 100 | 100 | How much hypertubes slow you down as you go faster. 0 is not at all. |
+| Hypertube slowdown in bends (%) | 0 to 100 | 100 | How much bends slow you down. 0 is not at all. |
+| Leave hypertubes anywhere | off or on | off | Press K inside a hypertube to drop out of it right there. You can change the key in the game's key settings. |
+| Hoverpack power range (%) | 100 to 1,000 | 100 | How far from a power connection the hoverpack still works. |
+| Hoverpack acceleration (%) | 100 to 1,000 | 100 | How quickly the hoverpack gets up to speed, on top of the flying speed setting. |
+| Hoverpack sprint speed (%) | 100 to 500 | 100 | How fast the hoverpack flies while you sprint, on top of the flying speed setting. |
+| Hoverpack braking (%) | 100 to 1,000 | 100 | How quickly the hoverpack stops when you let go. Higher drifts less, but also lowers the top speed unless you raise the acceleration too. |
+| No grass under buildings | off or on | off | Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Trees, and plants on cliffs and rocks, stay. |
 
 Settings apply straight away, except:
 
 - **Stack size:** save and load afterwards, so machines and items already on belts pick it up.
 - **HUB pod return time and MAM research time:** apply from the next launch or research you start.
-- **Lengths, belts without poles, pipes without supports and mass dismantle:** apply the next time you pick that building or switch to dismantling.
+- **Lengths, zoop, foundation rotation, belts without poles, pipes without supports and mass dismantle:** apply the next time you pick that building or switch to dismantling.
 
 **Nothing is deleted when you turn a setting down.** Extra slots stay up to your last full one, overfull stacks stay until you use them up, and anything already built stays.
 
@@ -115,6 +129,8 @@ bash scripts/build.sh
 ```
 
 `scripts/self-test.sh` builds a version for the Linux dedicated server that checks every setting, the time lock and the weather in the game 20 seconds after a save loads, and logs `SELFTEST pass` or `FAIL` lines. Never ship that build.
+
+`scripts/make-assets.py` makes the key that leaves a hypertube; the build runs it in the Unreal Editor. The self-test build leaves the key out.
 
 The banner and logo in `docs/media` come from `scripts/make-media.py` (renders, Blender 4.3) and `node scripts/make-banner.mjs` (layout). `scripts/make-icon.py` draws the mod icon.
 

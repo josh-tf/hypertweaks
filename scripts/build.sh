@@ -15,11 +15,20 @@ unset HYPERTWEAKS_SELFTEST
 rm -rf "$dest"
 cp -a "$root/$plugin" "$dest"
 touch "$dest/Source/$plugin/$plugin.Build.cs" # or the build tool may reuse a self-test build's
-bash "$engine/Engine/Build/BatchFiles/Linux/Build.sh" FactoryEditor Linux Development "-Project=$project" -WaitMutex -MaxParallelActions=8
+bash "$engine/Engine/Build/BatchFiles/Linux/Build.sh" FactoryEditor Linux Development "-Project=$project" -WaitMutex -MaxParallelActions=4
+# Generated content: start empty every build so nothing stale is cooked.
+rm -rf "$dest/Content"
+mkdir -p "$dest/Content"
+"$engine/Engine/Binaries/Linux/UnrealEditor-Cmd" "$project" -run=pythonscript "-script=$root/scripts/make-assets.py" \
+    -unattended -nosplash -nullrhi -DDC-ForceMemoryCache
+for asset in IA_HypertweaksLeaveTube MC_Hypertweaks; do
+    [[ -f "$dest/Content/Inputs/$asset.uasset" ]] || { echo "Missing generated asset: $asset" >&2; exit 1; }
+done
+# After the content, which starts from an empty folder.
 python3 "$root/scripts/localize.py" --engine "$engine" --install "$dest"
 bash "$engine/Engine/Build/BatchFiles/RunUAT.sh" "-ScriptsForProject=$project" PackagePlugin "-project=$project" \
     "-DLCName=$plugin" -clientconfig=Shipping -serverconfig=Shipping -utf8output -build -nocompileeditor \
-    -ubtargs=-MaxParallelActions=8 -platform=Win64 -server -serverplatform=Win64+Linux -merge
+    -ubtargs=-MaxParallelActions=4 -platform=Win64 -server -serverplatform=Win64+Linux -merge
 # Release set, as Teleport Logistics ships it: combined zip (SMM and ficsit), one per platform, source, checksums.
 version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["SemVersion"])' "$root/$plugin/$plugin.uplugin")
 archived="$T/sml-project/Saved/ArchivedPlugins/$plugin"

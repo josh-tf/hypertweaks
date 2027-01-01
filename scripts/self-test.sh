@@ -11,11 +11,12 @@ exec 9>>"$T/sml-project/.build.lock"
 flock -n 9 || { echo "Waiting for the other build in sml-project..." >&2; flock 9; }
 rm -rf "$dest"
 cp -a "$root/$p" "$dest"
+touch "$dest/Source/$p/$p.Build.cs" # or the build tool may miss a module it newly links
 # Only a failed build is taken out again: adding or removing a mod's AccessTransformers recompiles the whole game.
 trap 'rm -rf "$dest"' ERR
 systemd-run --user --scope -q -p MemoryHigh=14G -p MemoryMax=16G -p MemorySwapMax=2G -p CPUWeight=20 \
     env HYPERTWEAKS_SELFTEST=1 bash "$T/UnrealEngineCSS/Engine/Build/BatchFiles/Linux/Build.sh" FactoryServer Linux Shipping \
-    "-Project=$T/sml-project/FactoryGame.uproject" -WaitMutex -MaxParallelActions=8
+    "-Project=$T/sml-project/FactoryGame.uproject" -WaitMutex -MaxParallelActions=4
 rm -rf "$root/out/$p"
 mkdir -p "$root/out/$p"
 cp "$dest/$p.uplugin" "$root/out/$p/"

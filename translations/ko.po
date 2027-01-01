@@ -10,6 +10,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,BuildingHeading"
+msgid "Building"
+msgstr "건설"
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,ChainsawHeading"
+msgid "Chainsaw"
+msgstr "전기톱"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,CraftName"
 msgid "Hand crafting speed (%)"
@@ -51,6 +61,16 @@ msgid "Damage players take from falling. 100 is the game's own, 0 is none."
 msgstr "플레이어가 떨어질 때 받는 피해입니다. 100은 게임의 기본값, 0은 피해 없음입니다."
 
 #: Hypertweaks.cpp
+msgctxt "Hypertweaks,FineRotationName"
+msgid "Rotate foundations by 1°"
+msgstr "토대를 1°씩 회전"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FineRotationTip"
+msgid "Foundations and ramps turn one degree at a time while you hold the key that snaps to guidelines and scroll. Applies the next time you pick a building."
+msgstr "안내선에 맞추는 키를 누른 채 휠을 돌리면 토대와 경사로가 1도씩 회전합니다. 다음에 건물을 선택할 때부터 적용됩니다."
+
+#: Hypertweaks.cpp
 msgctxt "Hypertweaks,FlyName"
 msgid "Flying speed (%)"
 msgstr "비행 속도(%)"
@@ -59,6 +79,51 @@ msgstr "비행 속도(%)"
 msgctxt "Hypertweaks,FlyTip"
 msgid "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
 msgstr "플레이어가 호버팩이나 게임의 비행 모드로 나는 속도입니다. 100은 게임의 기본 속도입니다. 제트팩은 바뀌지 않습니다."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,HealthHeading"
+msgid "Health"
+msgstr "체력"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverAccelerationName"
+msgid "Hoverpack acceleration (%)"
+msgstr "호버팩 가속(%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverAccelerationTip"
+msgid "How quickly the hoverpack gets up to speed, on top of the flying speed setting. 100 is the game's own."
+msgstr "호버팩이 속도를 내는 빠르기이며, 비행 속도 설정에 더해집니다. 100은 게임의 기본값입니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverBrakingName"
+msgid "Hoverpack braking (%)"
+msgstr "호버팩 제동(%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverBrakingTip"
+msgid "How quickly the hoverpack stops when you let go. 100 is the game's own. Higher drifts less, but also lowers the top speed unless you raise the acceleration too."
+msgstr "키를 놓았을 때 호버팩이 멈추는 빠르기입니다. 100은 게임의 기본값입니다. 높이면 덜 미끄러지지만, 가속도 함께 높이지 않으면 최고 속도가 낮아집니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverRangeName"
+msgid "Hoverpack power range (%)"
+msgstr "호버팩 전력 범위(%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverRangeTip"
+msgid "How far from a power connection the hoverpack still works. 100 is the game's own range."
+msgstr "전력 연결부에서 얼마나 멀리까지 호버팩이 작동하는지 정합니다. 100은 게임의 기본 범위입니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverSprintName"
+msgid "Hoverpack sprint speed (%)"
+msgstr "호버팩 질주 속도(%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverSprintTip"
+msgid "How fast the hoverpack flies while you sprint, on top of the flying speed setting. 100 is the game's own."
+msgstr "질주할 때 호버팩이 나는 속도이며, 비행 속도 설정에 더해집니다. 100은 게임의 기본 속도입니다."
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,HubName"
@@ -70,6 +135,11 @@ msgctxt "Hypertweaks,HubTip"
 msgid "How long the HUB's freight pod is away after a milestone. 100 is the game's own time, 0 is straight back. Applies from the next launch."
 msgstr "마일스톤 달성 후 허브의 화물 포드가 돌아오기까지 걸리는 시간입니다. 100은 게임의 기본 시간, 0은 즉시 복귀입니다. 다음 발사부터 적용됩니다."
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,InventoryHeading"
+msgid "Inventory"
+msgstr "인벤토리"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,JumpName"
 msgid "Jump height (%)"
@@ -79,6 +149,16 @@ msgstr "점프 높이(%)"
 msgctxt "Hypertweaks,JumpTip"
 msgid "How high players jump. 100 is the game's own height."
 msgstr "플레이어가 점프하는 높이입니다. 100은 게임의 기본 높이입니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,KeyGroup"
+msgid "Hypertweaks"
+msgstr "Hypertweaks"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,KeyLeaveTube"
+msgid "Leave the hypertube"
+msgstr "하이퍼튜브에서 나가기"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,LadderName"
@@ -110,6 +190,11 @@ msgctxt "Hypertweaks,LinksTip"
 msgid "How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. 0 is off. Lines already built stay if you lower it."
 msgstr "전신주, 기계 및 기타 전원 연결부마다 연결할 수 있는 송전선 수입니다. 원래 더 많이 연결할 수 있는 것은 자체 한도를 유지합니다. 0이면 꺼집니다. 값을 낮춰도 이미 건설한 송전선은 유지됩니다."
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,MovementHeading"
+msgid "Movement and reach"
+msgstr "이동 및 상호작용 거리"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,NightName"
 msgid "Night length (%)"
@@ -119,6 +204,16 @@ msgstr "밤 길이(%)"
 msgctxt "Hypertweaks,NightTip"
 msgid "How long the night lasts. 100 is the game's own length, 0 passes in about 3 seconds."
 msgstr "밤이 지속되는 시간입니다. 100은 게임의 기본 길이이며, 0이면 약 3초 만에 지나갑니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NoGrassName"
+msgid "No grass under buildings"
+msgstr "건물 아래 풀 제거"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NoGrassTip"
+msgid "Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Plants on cliffs and rocks stay."
+msgstr "풀과 작은 식물이 토대, 기계 및 다른 건물을 뚫고 자라지 않습니다. 해체하거나 이 설정을 끄면 다시 나타납니다. 절벽과 바위의 식물은 그대로 남습니다."
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,Off"
@@ -139,6 +234,11 @@ msgstr "기둥 없는 벨트"
 msgctxt "Hypertweaks,PolesTip"
 msgid "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. Poles already built stay, and you can still build them on their own."
 msgstr "컨베이어 벨트를 설치할 때 양 끝의 기둥과 벽/천장 지지대를 건설하지 않으며 비용도 들지 않습니다. 이미 건설한 기둥은 유지되고, 기둥만 따로 건설할 수도 있습니다."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,ProgressHeading"
+msgid "Progress"
+msgstr "진행"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,PurityImpure"
@@ -370,6 +470,81 @@ msgctxt "Hypertweaks,TimeUsage"
 msgid "/time - Open the time of day window. Or: /time 12:00, /time lock, /time unlock"
 msgstr "/time - 시각 창을 엽니다. 또는: /time 12:00, /time lock, /time unlock"
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,TravelHeading"
+msgid "Hypertubes and hoverpack"
+msgstr "하이퍼튜브 및 호버팩"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeAccelerationName"
+msgid "Hypertube acceleration (%)"
+msgstr "하이퍼튜브 가속(%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeAccelerationTip"
+msgid "How quickly hypertubes speed you up. 100 is the game's own."
+msgstr "하이퍼튜브가 속도를 높여 주는 빠르기입니다. 100은 게임의 기본값입니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeBendsName"
+msgid "Hypertube slowdown in bends (%)"
+msgstr "하이퍼튜브 굽은 구간 감속(%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeBendsTip"
+msgid "How much bends slow you down in a hypertube. 100 is the game's own, 0 is not at all."
+msgstr "하이퍼튜브의 굽은 구간에서 느려지는 정도입니다. 100은 게임의 기본값이고, 0은 영향이 없습니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeExitName"
+msgid "Leave hypertubes anywhere"
+msgstr "어디서나 하이퍼튜브에서 나가기"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeExitTip"
+msgid "Press K inside a hypertube to drop out of it right there. You can change the key in the game's key settings."
+msgstr "하이퍼튜브 안에서 K를 누르면 그 자리에서 나옵니다. 키는 게임의 키 설정에서 바꿀 수 있습니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeFrictionName"
+msgid "Hypertube friction (%)"
+msgstr "하이퍼튜브 마찰(%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeFrictionTip"
+msgid "How much hypertubes slow you down as you go faster. 100 is the game's own, 0 is not at all."
+msgstr "속도가 빨라질수록 하이퍼튜브가 속도를 줄이는 정도입니다. 100은 게임의 기본값이고, 0은 영향이 없습니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeGravityName"
+msgid "Hypertube gravity (%)"
+msgstr "하이퍼튜브 중력(%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeGravityTip"
+msgid "How much you slow down going up and speed up going down in a hypertube. 100 is the game's own, 0 is not at all."
+msgstr "하이퍼튜브에서 올라갈 때 느려지고 내려갈 때 빨라지는 정도입니다. 100은 게임의 기본값이고, 0은 영향이 없습니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeSpeedName"
+msgid "Hypertube lowest speed (%)"
+msgstr "하이퍼튜브 최저 속도(%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeSpeedTip"
+msgid "The slowest you can go in a hypertube, which is also how fast you climb in one. 100 is the game's own speed."
+msgstr "하이퍼튜브에서 가장 느린 속도이며, 위로 올라가는 속도이기도 합니다. 100은 게임의 기본 속도입니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TwoWayName"
+msgid "Zoop two ways at once"
+msgstr "두 방향으로 동시에 Zoop"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TwoWayTip"
+msgid "Zoop foundations, ramps and walkways forward and sideways at the same time, and walls sideways and up, to place a whole floor or wall in one go. Applies the next time you pick a building."
+msgstr "토대, 경사로, 보행로는 앞과 옆으로, 벽은 옆과 위로 동시에 Zoop하여 바닥이나 벽 전체를 한 번에 놓습니다. 다음에 건물을 선택할 때부터 적용됩니다."
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,WaitName"
 msgid "Healing wait after damage (%)"
@@ -430,6 +605,11 @@ msgctxt "Hypertweaks,WireTip"
 msgid "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it."
 msgstr "송전선 하나의 최대 길이입니다. 게임의 기본 한도(100 m, 송전탑 사이는 300 m)보다 낮은 값은 효과가 없습니다. 값을 낮춰도 이미 건설한 송전선은 유지됩니다."
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,WorldHeading"
+msgid "World"
+msgstr "월드"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,ZiplineName"
 msgid "Zipline speed (%)"
@@ -439,4 +619,14 @@ msgstr "집라인 속도(%)"
 msgctxt "Hypertweaks,ZiplineTip"
 msgid "How fast players ride ziplines. 100 is the game's own speed."
 msgstr "플레이어가 집라인을 타는 속도입니다. 100은 게임의 기본 속도입니다."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZoopName"
+msgid "Longest zoop"
+msgstr "최대 Zoop 길이"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZoopTip"
+msgid "How many buildings one zoop can place in a row. Anything below the game's own limit changes nothing. 0 is off. A big zoop can freeze the game for a moment. Applies the next time you pick a building."
+msgstr "Zoop 한 번으로 한 줄에 놓을 수 있는 건물 수입니다. 게임의 기본 한도보다 낮은 값은 효과가 없습니다. 0은 끔입니다. 큰 Zoop은 게임을 잠시 멈추게 할 수 있습니다. 다음에 건물을 선택할 때부터 적용됩니다."
 

@@ -10,6 +10,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,BuildingHeading"
+msgid "Building"
+msgstr "Construction"
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,ChainsawHeading"
+msgid "Chainsaw"
+msgstr "Tronçonneuse"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,CraftName"
 msgid "Hand crafting speed (%)"
@@ -51,6 +61,16 @@ msgid "Damage players take from falling. 100 is the game's own, 0 is none."
 msgstr "Dégâts subis par les joueurs en tombant. 100 correspond au jeu de base, 0 les supprime."
 
 #: Hypertweaks.cpp
+msgctxt "Hypertweaks,FineRotationName"
+msgid "Rotate foundations by 1°"
+msgstr "Tourner les fondations de 1°"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,FineRotationTip"
+msgid "Foundations and ramps turn one degree at a time while you hold the key that snaps to guidelines and scroll. Applies the next time you pick a building."
+msgstr "Les fondations et les rampes tournent d'un degré à la fois tant que vous maintenez la touche d'alignement sur les repères en utilisant la molette. S'applique au prochain choix d'un bâtiment."
+
+#: Hypertweaks.cpp
 msgctxt "Hypertweaks,FlyName"
 msgid "Flying speed (%)"
 msgstr "Vitesse de vol (%)"
@@ -59,6 +79,51 @@ msgstr "Vitesse de vol (%)"
 msgctxt "Hypertweaks,FlyTip"
 msgid "How fast players fly with a hoverpack or in the game's flight mode. 100 is the game's own speed. Jetpacks don't change."
 msgstr "Vitesse de vol des joueurs avec un hoverpack ou en mode vol. 100 correspond à la vitesse du jeu. Les réacteurs dorsaux ne changent pas."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,HealthHeading"
+msgid "Health"
+msgstr "Santé"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverAccelerationName"
+msgid "Hoverpack acceleration (%)"
+msgstr "Accélération du hoverpack (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverAccelerationTip"
+msgid "How quickly the hoverpack gets up to speed, on top of the flying speed setting. 100 is the game's own."
+msgstr "Rapidité à laquelle le hoverpack prend de la vitesse, en plus du réglage de la vitesse de vol. 100 correspond à la valeur du jeu."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverBrakingName"
+msgid "Hoverpack braking (%)"
+msgstr "Freinage du hoverpack (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverBrakingTip"
+msgid "How quickly the hoverpack stops when you let go. 100 is the game's own. Higher drifts less, but also lowers the top speed unless you raise the acceleration too."
+msgstr "Rapidité à laquelle le hoverpack s'arrête quand vous relâchez les touches. 100 correspond à la valeur du jeu. Une valeur plus haute réduit la dérive, mais aussi la vitesse maximale si vous n'augmentez pas l'accélération."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverRangeName"
+msgid "Hoverpack power range (%)"
+msgstr "Portée électrique du hoverpack (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverRangeTip"
+msgid "How far from a power connection the hoverpack still works. 100 is the game's own range."
+msgstr "Distance d'un point de connexion électrique à laquelle le hoverpack fonctionne encore. 100 correspond à la portée du jeu."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverSprintName"
+msgid "Hoverpack sprint speed (%)"
+msgstr "Vitesse de sprint du hoverpack (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,HoverSprintTip"
+msgid "How fast the hoverpack flies while you sprint, on top of the flying speed setting. 100 is the game's own."
+msgstr "Vitesse de vol du hoverpack pendant un sprint, en plus du réglage de la vitesse de vol. 100 correspond à la vitesse du jeu."
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,HubName"
@@ -70,6 +135,11 @@ msgctxt "Hypertweaks,HubTip"
 msgid "How long the HUB's freight pod is away after a milestone. 100 is the game's own time, 0 is straight back. Applies from the next launch."
 msgstr "Durée d'absence de la capsule de fret du H.U.B. après une étape. 100 correspond au temps du jeu, 0 la fait revenir aussitôt. S'applique dès le prochain lancement."
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,InventoryHeading"
+msgid "Inventory"
+msgstr "Inventaire"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,JumpName"
 msgid "Jump height (%)"
@@ -79,6 +149,16 @@ msgstr "Hauteur de saut (%)"
 msgctxt "Hypertweaks,JumpTip"
 msgid "How high players jump. 100 is the game's own height."
 msgstr "Hauteur de saut des joueurs. 100 correspond à la hauteur du jeu."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,KeyGroup"
+msgid "Hypertweaks"
+msgstr "Hypertweaks"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,KeyLeaveTube"
+msgid "Leave the hypertube"
+msgstr "Quitter l'hypertube"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,LadderName"
@@ -110,6 +190,11 @@ msgctxt "Hypertweaks,LinksTip"
 msgid "How many power lines fit on each power pole, machine and other power connection. One that already takes more keeps its own limit. 0 is off. Lines already built stay if you lower it."
 msgstr "Nombre de lignes électriques par poteau électrique, machine ou autre connexion électrique. Les connexions qui en acceptent déjà davantage gardent leur limite. 0 désactive l'option. Si vous baissez cette valeur, les lignes déjà construites restent."
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,MovementHeading"
+msgid "Movement and reach"
+msgstr "Déplacements et portée"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,NightName"
 msgid "Night length (%)"
@@ -119,6 +204,16 @@ msgstr "Durée de la nuit (%)"
 msgctxt "Hypertweaks,NightTip"
 msgid "How long the night lasts. 100 is the game's own length, 0 passes in about 3 seconds."
 msgstr "Durée de la nuit. 100 correspond à la durée du jeu ; à 0, elle passe en 3 secondes environ."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NoGrassName"
+msgid "No grass under buildings"
+msgstr "Pas d'herbe sous les bâtiments"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,NoGrassTip"
+msgid "Grass and small plants no longer grow through foundations, machines and other buildings. They come back when you dismantle or turn this off. Plants on cliffs and rocks stay."
+msgstr "L'herbe et les petites plantes ne poussent plus à travers les fondations, machines et autres bâtiments. Elles reviennent si vous démantelez ou désactivez ce réglage. Les plantes sur les falaises et les rochers restent."
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,Off"
@@ -139,6 +234,11 @@ msgstr "Convoyeurs sans pylônes"
 msgctxt "Hypertweaks,PolesTip"
 msgid "Placing a conveyor belt doesn't build or charge for the poles and wall or ceiling mounts at its ends. Poles already built stay, and you can still build them on their own."
 msgstr "Poser un convoyeur ne construit ni ne facture les pylônes et supports muraux ou de plafond à ses extrémités. Les pylônes déjà construits restent, et vous pouvez toujours en construire séparément."
+
+#: Hypertweaks.h
+msgctxt "Hypertweaks,ProgressHeading"
+msgid "Progress"
+msgstr "Progression"
 
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,PurityImpure"
@@ -370,6 +470,81 @@ msgctxt "Hypertweaks,TimeUsage"
 msgid "/time - Open the time of day window. Or: /time 12:00, /time lock, /time unlock"
 msgstr "/time - Ouvre la fenêtre de l'heure du jour. Ou : /time 12:00, /time lock, /time unlock"
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,TravelHeading"
+msgid "Hypertubes and hoverpack"
+msgstr "Hypertubes et hoverpack"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeAccelerationName"
+msgid "Hypertube acceleration (%)"
+msgstr "Accélération en hypertube (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeAccelerationTip"
+msgid "How quickly hypertubes speed you up. 100 is the game's own."
+msgstr "Rapidité à laquelle les hypertubes vous font accélérer. 100 correspond à la valeur du jeu."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeBendsName"
+msgid "Hypertube slowdown in bends (%)"
+msgstr "Ralentissement dans les virages d'hypertube (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeBendsTip"
+msgid "How much bends slow you down in a hypertube. 100 is the game's own, 0 is not at all."
+msgstr "À quel point les virages vous ralentissent dans un hypertube. 100 correspond à la valeur du jeu, 0 à aucun effet."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeExitName"
+msgid "Leave hypertubes anywhere"
+msgstr "Quitter les hypertubes n'importe où"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeExitTip"
+msgid "Press K inside a hypertube to drop out of it right there. You can change the key in the game's key settings."
+msgstr "Appuyez sur K dans un hypertube pour en sortir sur place. Vous pouvez changer la touche dans les paramètres de touches du jeu."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeFrictionName"
+msgid "Hypertube friction (%)"
+msgstr "Friction en hypertube (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeFrictionTip"
+msgid "How much hypertubes slow you down as you go faster. 100 is the game's own, 0 is not at all."
+msgstr "À quel point les hypertubes vous freinent quand vous prenez de la vitesse. 100 correspond à la valeur du jeu, 0 à aucun effet."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeGravityName"
+msgid "Hypertube gravity (%)"
+msgstr "Gravité en hypertube (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeGravityTip"
+msgid "How much you slow down going up and speed up going down in a hypertube. 100 is the game's own, 0 is not at all."
+msgstr "À quel point vous ralentissez en montant et accélérez en descendant dans un hypertube. 100 correspond à la valeur du jeu, 0 à aucun effet."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeSpeedName"
+msgid "Hypertube lowest speed (%)"
+msgstr "Vitesse minimale en hypertube (%)"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TubeSpeedTip"
+msgid "The slowest you can go in a hypertube, which is also how fast you climb in one. 100 is the game's own speed."
+msgstr "Votre vitesse la plus basse dans un hypertube, donc aussi celle à laquelle vous y montez. 100 correspond à la vitesse du jeu."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TwoWayName"
+msgid "Zoop two ways at once"
+msgstr "Zoop dans deux directions à la fois"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,TwoWayTip"
+msgid "Zoop foundations, ramps and walkways forward and sideways at the same time, and walls sideways and up, to place a whole floor or wall in one go. Applies the next time you pick a building."
+msgstr "Zoopez les fondations, rampes et passerelles vers l'avant et sur le côté en même temps, et les murs sur le côté et vers le haut, pour placer tout un sol ou tout un mur d'un coup. S'applique au prochain choix d'un bâtiment."
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,WaitName"
 msgid "Healing wait after damage (%)"
@@ -430,6 +605,11 @@ msgctxt "Hypertweaks,WireTip"
 msgid "How long a single power line can be built. Anything below the game's own limits (100 m, or 300 m between power towers) changes nothing. Lines already built stay if you lower it."
 msgstr "Longueur maximale d'une seule ligne électrique. Une valeur inférieure aux limites du jeu (100 m, ou 300 m entre pylônes électriques) ne change rien. Si vous la baissez, les lignes déjà construites restent."
 
+#: Hypertweaks.h
+msgctxt "Hypertweaks,WorldHeading"
+msgid "World"
+msgstr "Monde"
+
 #: Hypertweaks.cpp
 msgctxt "Hypertweaks,ZiplineName"
 msgid "Zipline speed (%)"
@@ -439,4 +619,14 @@ msgstr "Vitesse de la tyrolienne (%)"
 msgctxt "Hypertweaks,ZiplineTip"
 msgid "How fast players ride ziplines. 100 is the game's own speed."
 msgstr "Vitesse des joueurs en tyrolienne. 100 correspond à la vitesse du jeu."
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZoopName"
+msgid "Longest zoop"
+msgstr "Zoop le plus long"
+
+#: Hypertweaks.cpp
+msgctxt "Hypertweaks,ZoopTip"
+msgid "How many buildings one zoop can place in a row. Anything below the game's own limit changes nothing. 0 is off. A big zoop can freeze the game for a moment. Applies the next time you pick a building."
+msgstr "Nombre de bâtiments qu'un zoop peut placer sur une rangée. Une valeur inférieure à la limite du jeu ne change rien. 0 désactive le réglage. Un grand zoop peut figer le jeu un instant. S'applique au prochain choix d'un bâtiment."
 

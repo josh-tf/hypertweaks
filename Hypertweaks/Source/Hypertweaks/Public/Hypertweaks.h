@@ -10,13 +10,87 @@
 #include "UI/FGInteractWidget.h"
 #include "Hypertweaks.generated.h"
 
-/** Heading of the per-save settings (pause menu > Mod Savegame Settings). */
+class AInstancedFoliageActor;
+
+/** One cell of the map's plants: where they are, and the boxes without grass that were there when they were last looked at. */
+struct FHypertweaksPlantCell
+{
+    FBox Area;
+    TArray<FBox> Boxes;
+};
+
+/** Page of the per-save settings (pause menu > Mod Savegame Settings). */
 UCLASS()
 class HYPERTWEAKS_API UHypertweaksSettingsCategory : public UFGUserSettingCategory
 {
     GENERATED_BODY()
   public:
     UHypertweaksSettingsCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "SettingsCategory", "Hypertweaks"); }
+};
+
+// The headings on that page. The game wants a class for each.
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksInventoryCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksInventoryCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "InventoryHeading", "Inventory"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksHealthCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksHealthCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "HealthHeading", "Health"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksProgressCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksProgressCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "ProgressHeading", "Progress"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksBuildingCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksBuildingCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "BuildingHeading", "Building"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksMovementCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksMovementCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "MovementHeading", "Movement and reach"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksTravelCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksTravelCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "TravelHeading", "Hypertubes and hoverpack"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksWorldCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksWorldCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "WorldHeading", "World"); }
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksChainsawCategory : public UFGUserSettingCategory
+{
+    GENERATED_BODY()
+  public:
+    UHypertweaksChainsawCategory() { mDisplayName = NSLOCTEXT("Hypertweaks", "ChainsawHeading", "Chainsaw"); }
 };
 
 UCLASS()
@@ -45,6 +119,12 @@ enum class EHypertweaksWeather : uint8
     Overcast,
     Rain,
     Storm,
+};
+
+UCLASS()
+class HYPERTWEAKS_API UHypertweaksGrassBox : public UObject
+{
+    GENERATED_BODY()
 };
 
 /** Applies this save's settings when it loads and when one changes, and sends them to clients. Never ticks. */
@@ -80,12 +160,25 @@ class HYPERTWEAKS_API AHypertweaksSubsystem : public AModSubsystem, public IFGSa
     void ApplySlots();
     void ApplyPurity();
     void ApplySpeeds();
+    /** This machine only: keeps grass and plants from showing under what is built. Runs every two seconds while the setting is on. */
+    void UpdateGrass();
+    void UpdatePlants(bool bBuilt);
+    void ClearGrass();
     void OnSetting(FString Id, FVariant Value);
     UFUNCTION()
     void OnSlotsUnlocked(int32 NewTotal);
     UFUNCTION()
     void OnRep_Settings();
     FTimerHandle SettingsTimer;
+    FTimerHandle GrassTimer;
+    /** One for each box without grass: the engine keeps each box under an object. */
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UHypertweaksGrassBox>> GrassBoxes;
+    /** What was built when the boxes were made. */
+    uint64 GrassBuilt = 0;
+    TArray<FBox> NoGrassBoxes;
+    /** The loaded plants. */
+    TMap<TWeakObjectPtr<AInstancedFoliageActor>, FHypertweaksPlantCell> Plants;
     /** The day or night length isn't the game's own. */
     bool bTimeChanged = false;
     /** Plants don't take the game's own time to grow back. */
@@ -130,7 +223,7 @@ class HYPERTWEAKS_API AHypertweaksWeatherCommand : public AHypertweaksTimeComman
     virtual bool Run(AHypertweaksSubsystem *Subsystem, const FString &Text) override { return Subsystem->WeatherCommand(Text); }
 };
 
-/** What the time window asks of the server. Anyone may, as with the settings: SML lets every player change those. */
+/** What the time window and the hypertube key ask of the server. Anyone may, as with the settings: SML lets every player change those. */
 UCLASS()
 class HYPERTWEAKS_API UHypertweaksRemoteCallObject : public UFGRemoteCallObject
 {
@@ -145,6 +238,8 @@ class HYPERTWEAKS_API UHypertweaksRemoteCallObject : public UFGRemoteCallObject
     void Server_LockTime(AHypertweaksSubsystem *Subsystem, bool bLock);
     UFUNCTION(Server, Reliable)
     void Server_SetWeather(AHypertweaksSubsystem *Subsystem, EHypertweaksWeather Weather);
+    UFUNCTION(Server, Reliable)
+    void Server_LeaveTube();
 
   private:
     UPROPERTY(Replicated)
